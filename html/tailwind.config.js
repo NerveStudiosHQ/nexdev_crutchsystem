@@ -28,11 +28,13 @@ export default {
         panel: '0 30px 80px -20px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.06)',
       },
       keyframes: {
-        'fade-in': { from: { opacity: 0, transform: 'scale(0.96)' }, to: { opacity: 1, transform: 'scale(1)' } },
+        'fade-in':   { from: { opacity: 0, transform: 'scale(0.96)' }, to:   { opacity: 1, transform: 'scale(1)' } },
+        'fade-out':  { from: { opacity: 1, transform: 'scale(1)' },    to:   { opacity: 0, transform: 'scale(0.96)' } },
         'pulse-bar': { '0%,100%': { opacity: 0.6 }, '50%': { opacity: 1 } },
       },
       animation: {
-        'fade-in': 'fade-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'fade-in':   'fade-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'fade-out':  'fade-out 180ms cubic-bezier(0.4, 0, 0.6, 1) forwards',
         'pulse-bar': 'pulse-bar 1.4s ease-in-out infinite',
       },
     },
