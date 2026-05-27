@@ -3,7 +3,7 @@ game 'gta5'
 lua54 'yes'
 
 name 'nex_crutchsystem'
-author 'nex'
+author 'NEX Development | Donk'
 description 'Crutch system — usable item, EMS prescribe/remove, hospital NPC remover, framework-agnostic, React/Tailwind NUI'
 version '1.0.0'
 
@@ -29,12 +29,11 @@ server_scripts {
     'server/admin.lua',
 }
 
-ui_page 'html/dist/index.html'
+ui_page 'web/dist/index.html'
 
 files {
-    'html/dist/index.html',
-    'html/dist/assets/*',
-    'crutch.png',
+    'web/dist/index.html',
+    'web/dist/assets/*',
 }
 
 dependencies {
