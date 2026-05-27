@@ -1,0 +1,110 @@
+Config = {}
+
+-- ============================================================================
+-- Crutch prop / use mechanics
+-- ============================================================================
+Config.crutchModel = `v_med_crutch01`
+Config.clipSet     = 'move_lester_CaneUp'
+
+-- The player can use a crutch this many times before it gets removed from inventory.
+Config.TimeUsedBeforeDelete = 5
+
+-- Inventory item name (ox_inventory). Set to false to disable the item-use path
+-- (auto-force from EMS still works without an item if ForceGiveItem = false).
+Config.CrutchItem = 'crutch'
+
+Config.pickupAnim = {
+    dict = 'pickup_object',
+    name = 'pickup_low',
+}
+
+-- Auto-force settings (used by an ambulancejob after check-in / respawn).
+-- During ForceDuration the player cannot manually unequip the crutch.
+-- Set ForceDuration to 0 to allow immediate manual unequip.
+Config.ForceDuration   = 10 * 60 -- seconds
+Config.ForceGiveItem   = false    -- also place a `crutch` item in the player's inventory if they don't have one
+Config.ForceItemAmount = 1
+
+-- ============================================================================
+-- EMS permissions
+-- ============================================================================
+-- Jobs allowed to give/remove crutches via ox_target on other players.
+-- Compatible with ANY ambulance resource: this script only reads the player's
+-- job name through the bridge, so as long as your ambulance job sets one of
+-- these names, it works.
+Config.AllowedJobs = {
+    ['ambulance']  = true,
+    ['ems']        = true,
+    ['doctor']     = true,
+    ['ems_chief']  = true,
+    ['medic']      = true,
+    ['paramedic']  = true,
+}
+
+-- Max distance (meters) between EMS and the target.
+Config.GiveDistance   = 5.0
+Config.RemoveDistance = 5.0
+
+-- ============================================================================
+-- Hospital NPC remover
+-- ============================================================================
+Config.NPCModel = 's_m_m_doctor_01'
+
+-- Enable charging money for crutch removal at the hospital NPC.
+Config.ChargeMoney   = true
+Config.RemovalPrice  = 2500
+Config.MoneyAccount  = 'cash' -- 'cash' or 'bank'
+
+Config.Animation = {
+    dict     = 'mini@repair',
+    anim     = 'fixing_a_ped',
+    duration = 3000,
+}
+
+-- Legacy crutch resources also cleared on successful NPC removal.
+-- Each entry must have a `resource` plus EITHER:
+--   event  = 'srv-event'    -> TriggerServerEvent(event, serverId)
+--   export = 'ExportName'   -> exports[resource]:Export(... , serverId) on the client
+-- The internal nex_crutchsystem crutch is ALWAYS removed regardless of this list.
+Config.CrutchResources = {
+    { resource = 'wasabi_crutch',  export = 'RemoveCrutch' },
+    { resource = 'ak47_crutch',    event  = 'ak47_crutch:remove' },
+    { resource = 'ak47_qb_crutch', event  = 'ak47_qb_crutch:remove' },
+}
+
+Config.SpawnDistance = 60.0
+
+Config.MedicLocations = {
+    {
+        name   = 'Pillbox Medical Center',
+        coords = vector4(296.268127, -591.969238, 43.265259, 73.700790),
+        radius = 50.0,
+        blip   = {
+            enabled = true,
+            sprite  = 61,
+            color   = 2,
+            scale   = 0.8,
+            label   = 'Medical Center',
+        },
+    },
+}
+
+-- ============================================================================
+-- UI
+-- ============================================================================
+Config.UI = {
+    -- Master switch. If false, falls back to ox_lib menus/progressBar/notifications.
+    Enabled       = true,
+    -- Per-flow switches.
+    MedicDialog   = true, -- hospital NPC interaction
+    EmsMenu       = true, -- EMS third-eye give/remove
+    PatientHUD    = true, -- forced-crutch HUD
+    AdminPanel    = true, -- /crutchui admin command
+    Theme         = 'monochrome', -- visual theme key; the React app reads this
+}
+
+Config.Notifications = {
+    success         = 'Crutch removed successfully!',
+    notEnoughMoney  = 'You need $%s to remove the crutch!',
+    cancelled       = 'Crutch removal cancelled.',
+}

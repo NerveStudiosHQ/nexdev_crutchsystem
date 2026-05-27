@@ -1,0 +1,26 @@
+Locale = {
+    info = {
+        ragdoll   = "You can't use a crutch while you are in ragdoll!",
+        falling   = "You can't use a crutch while you are falling!",
+        combat    = "You can't use a crutch while you are in combat!",
+        dead      = "You can't use a crutch while you are dead!",
+        vehicle   = "You can't use a crutch while you are in a vehicle!",
+        weapon    = "You can't use a crutch while having a weapon out!",
+        pickup    = 'Press ~INPUT_PICKUP~ to pick up your crutch!',
+        forced    = "Your crutch was prescribed by EMS - you can't put it down yet.",
+        uses_left = 'You can use this crutch %s more time(s).',
+        broken    = 'Your crutch broke and has been removed.',
+    },
+    ems = {
+        not_ems          = 'Only EMS can do that.',
+        invalid_target   = 'Invalid target.',
+        too_far          = 'Target is too far away.',
+        no_crutch_self   = "You don't have a crutch to give.",
+        could_not_remove = 'Could not take a crutch from your inventory.',
+        gave             = 'Gave a crutch to ID %s.',
+        prescribed       = 'EMS prescribed you a crutch.',
+        removed_self     = 'Crutch removed.',
+        removed_target   = 'EMS removed your crutch.',
+        admin_removed    = 'An admin removed your crutch.',
+    },
+}
