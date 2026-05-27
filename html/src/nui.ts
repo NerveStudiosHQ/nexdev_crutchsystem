@@ -24,13 +24,17 @@ export async function fetchNui<T = unknown>(action: string, data: Record<string,
 export type NuiMessage =
   | { action: 'show'; data: ShowPayload }
   | { action: 'hide'; data: Record<string, never> }
-  | { action: 'hud'; data: { active: boolean; secondsLeft: number; secondsTotal: number } }
+  | { action: 'hud'; data: { active: boolean; secondsLeft: number; secondsTotal: number; position?: HudPosition } }
   | { action: 'config'; data: { theme: string; flows: Record<string, unknown>; currencySymbol: string } };
 
 export type ShowPayload =
   | { view: 'medic'; title: string; info: { price: number; account: string; chargeMoney: boolean; duration: number } }
   | { view: 'ems'; title: string; targetId: number }
   | { view: 'admin'; title: string; players: ForcedPlayer[] };
+
+export type HudPosition =
+  | 'top' | 'right' | 'bottom' | 'left'
+  | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 export type ForcedPlayer = {
   id: number;

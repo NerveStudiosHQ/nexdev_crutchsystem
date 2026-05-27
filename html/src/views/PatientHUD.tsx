@@ -1,6 +1,18 @@
 import { useEffect, useState } from 'react';
+import type { HudPosition } from '../nui';
 
-type Props = { secondsLeft: number; secondsTotal: number };
+type Props = { secondsLeft: number; secondsTotal: number; position?: HudPosition };
+
+const POSITION_CLASSES: Record<HudPosition, string> = {
+  'top':          'top-8 left-1/2 -translate-x-1/2',
+  'bottom':       'bottom-8 left-1/2 -translate-x-1/2',
+  'left':         'left-8 top-1/2 -translate-y-1/2',
+  'right':        'right-8 top-1/2 -translate-y-1/2',
+  'top-left':     'top-8 left-8',
+  'top-right':    'top-8 right-8',
+  'bottom-left':  'bottom-8 left-8',
+  'bottom-right': 'bottom-8 right-8',
+};
 
 function format(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -12,7 +24,8 @@ const WARN_THRESHOLD = 15; // seconds
 
 // Sub-second smoothing: server pushes once a second, but we tween the visible
 // number between updates so the bar drains continuously instead of stepping.
-export default function PatientHUD({ secondsLeft, secondsTotal }: Props) {
+export default function PatientHUD({ secondsLeft, secondsTotal, position = 'bottom-left' }: Props) {
+  const anchor = POSITION_CLASSES[position] ?? POSITION_CLASSES['bottom-left'];
   const [smoothed, setSmoothed] = useState(secondsLeft);
 
   useEffect(() => {
@@ -36,7 +49,7 @@ export default function PatientHUD({ secondsLeft, secondsTotal }: Props) {
   const warning  = smoothed > 0 && smoothed <= WARN_THRESHOLD;
 
   return (
-    <div className="absolute bottom-8 left-8 pointer-events-none animate-fade-in">
+    <div className={`absolute ${anchor} pointer-events-none animate-fade-in`}>
       <div
         className={[
           'relative min-w-[240px] rounded-xl overflow-hidden',

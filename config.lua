@@ -101,6 +101,11 @@ Config.UI = {
     PatientHUD    = true, -- forced-crutch HUD
     AdminPanel    = true, -- /crutchui admin command
     Theme         = 'monochrome', -- visual theme key; the React app reads this
+
+    -- Patient HUD anchor. One of:
+    --   'top', 'right', 'bottom', 'left',
+    --   'top-left', 'top-right', 'bottom-left', 'bottom-right'
+    HUDPosition   = 'bottom-left',
 }
 
 Config.Notifications = {

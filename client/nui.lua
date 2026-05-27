@@ -41,6 +41,7 @@ CrutchState.notifyHUD = function(active, secondsLeft, secondsTotal)
         active       = active and true or false,
         secondsLeft  = math.max(0, math.floor(tonumber(secondsLeft) or 0)),
         secondsTotal = math.max(0, math.floor(tonumber(secondsTotal) or 0)),
+        position     = Config.UI.HUDPosition or 'bottom-left',
     })
 end
 

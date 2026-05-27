@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchNui, onNuiMessage, type ForcedPlayer, type NuiMessage } from './nui';
+import { fetchNui, onNuiMessage, type ForcedPlayer, type HudPosition, type NuiMessage } from './nui';
 import MedicDialog from './views/MedicDialog';
 import EmsMenu from './views/EmsMenu';
 import PatientHUD from './views/PatientHUD';
@@ -7,7 +7,7 @@ import AdminPanel from './views/AdminPanel';
 
 type View = null | 'medic' | 'ems' | 'admin';
 
-type Hud = { active: boolean; secondsLeft: number; secondsTotal: number };
+type Hud = { active: boolean; secondsLeft: number; secondsTotal: number; position: HudPosition };
 
 export default function App() {
   const [view, setView] = useState<View>(null);
@@ -15,7 +15,7 @@ export default function App() {
   const [medicInfo, setMedicInfo] = useState<{ price: number; account: string; chargeMoney: boolean; duration: number } | null>(null);
   const [emsTargetId, setEmsTargetId] = useState<number | null>(null);
   const [adminPlayers, setAdminPlayers] = useState<ForcedPlayer[]>([]);
-  const [hud, setHud] = useState<Hud>({ active: false, secondsLeft: 0, secondsTotal: 0 });
+  const [hud, setHud] = useState<Hud>({ active: false, secondsLeft: 0, secondsTotal: 0, position: 'bottom-left' });
 
   useEffect(() => {
     const off = onNuiMessage((msg: NuiMessage) => {
@@ -41,7 +41,12 @@ export default function App() {
           setEmsTargetId(null);
           break;
         case 'hud':
-          setHud(msg.data);
+          setHud((prev) => ({
+            active:       msg.data.active,
+            secondsLeft:  msg.data.secondsLeft,
+            secondsTotal: msg.data.secondsTotal,
+            position:     msg.data.position ?? prev.position,
+          }));
           break;
       }
     });
@@ -64,7 +69,11 @@ export default function App() {
     <div className="h-full w-full relative font-sans">
       {/* Patient HUD is always-on while active, lives outside any modal */}
       {hud.active && (
-        <PatientHUD secondsLeft={hud.secondsLeft} secondsTotal={hud.secondsTotal} />
+        <PatientHUD
+          secondsLeft={hud.secondsLeft}
+          secondsTotal={hud.secondsTotal}
+          position={hud.position}
+        />
       )}
 
       {view && (
