@@ -1,12 +1,20 @@
 -- ============================================================================
 -- nex_crutchsystem — Server crutch logic
--- Uses the framework-agnostic Bridge for job / money / inventory access so it
--- works with ESX, QB, QBX, etc.
+-- Source of truth for who is currently crutched. Two paths feed it:
+--   * useCrutch() — player used the inventory item
+--   * forceApply() — EMS/admin auto-force
+-- The client client/crutches.lua also reports its own toggle/unequip back to
+-- the server so the server stays in sync if the player manually toggles off.
 -- ============================================================================
 
-local uses          = {} -- per-source use counter
-local forcedPlayers = {} -- [src] = { expiresAt = epochMs, sourceLabel = 'EMS'|'system'|... }
+local uses          = {} -- per-source use counter (item-consume tracker)
+local forcedPlayers = {} -- [src] = { expiresAt = epochSec, sourceLabel = ... }
+local equipped      = {} -- [src] = true (currently has the prop attached)
+local lastAction    = {} -- [src..':'..action] = gameTimerMs (rate limit)
 
+-- ----------------------------------------------------------------------------
+-- Helpers
+-- ----------------------------------------------------------------------------
 local function notify(src, msg, kind)
     TriggerClientEvent('ox_lib:notify', src, {
         title       = 'Crutch System',
@@ -21,13 +29,37 @@ local function getUses(src)
     return uses[src]
 end
 
--- Called by ox_inventory when the player uses the `crutch` item.
+-- Returns true if the source is rate-limited for the given action.
+local function rateLimited(src, action, cooldownMs)
+    local key  = src .. ':' .. action
+    local now  = GetGameTimer()
+    local last = lastAction[key] or 0
+    if (now - last) < cooldownMs then return true end
+    lastAction[key] = now
+    return false
+end
+
+local function hasCrutchOn(src)
+    if equipped[src] then return true end
+    if forcedPlayers[src] then return true end
+    return false
+end
+
+-- Exposed for other resources to check.
+exports('IsPlayerCrutched', function(src) return hasCrutchOn(tonumber(src) or 0) end)
+
+-- ----------------------------------------------------------------------------
+-- ox_inventory item use
+-- ----------------------------------------------------------------------------
 local function useCrutch(source, item, slot, data)
     if not source or source <= 0 then return end
+    if rateLimited(source, 'use', 250) then return end
 
     local current = getUses(source) + 1
     uses[source] = current
 
+    -- The client toggles on/off based on its own local state; treat any
+    -- "use" event as a toggle and let the client tell us the resulting state.
     TriggerClientEvent('nex_crutchsystem:client:crutch', source)
 
     if current >= Config.TimeUsedBeforeDelete then
@@ -43,7 +75,16 @@ end
 
 exports('useCrutch', useCrutch)
 
--- Programmatic auto-force entry. Optional `duration` in seconds.
+-- Client → server sync. Tells us the canonical equipped state on the client.
+RegisterNetEvent('nex_crutchsystem:server:reportState', function(isEquipped)
+    local src = source
+    if not src or src <= 0 then return end
+    equipped[src] = (isEquipped == true) or nil
+end)
+
+-- ----------------------------------------------------------------------------
+-- Force lifecycle
+-- ----------------------------------------------------------------------------
 local function forceApply(target, duration, label)
     target = tonumber(target)
     if not target or target <= 0 then return false end
@@ -66,6 +107,7 @@ local function forceApply(target, duration, label)
         expiresAt   = os.time() + duration,
         sourceLabel = label or 'EMS',
     }
+    equipped[target] = true
 
     TriggerClientEvent('nex_crutchsystem:client:forceCrutch', target, duration)
     return true
@@ -84,6 +126,8 @@ local function removeCrutch(target)
     if not target or target <= 0 then return false end
     if not GetPlayerName(target) then return false end
     forcedPlayers[target] = nil
+    equipped[target]      = nil
+    uses[target]          = 0
     TriggerClientEvent('nex_crutchsystem:client:forceRemove', target)
     return true
 end
@@ -104,9 +148,9 @@ exports('ListForced', function()
     return list
 end)
 
--- ============================================================================
--- EMS distance helper
--- ============================================================================
+-- ----------------------------------------------------------------------------
+-- Distance helper (server-trusted)
+-- ----------------------------------------------------------------------------
 local function distanceBetween(a, b)
     local pedA = GetPlayerPed(a)
     local pedB = GetPlayerPed(b)
@@ -114,10 +158,11 @@ local function distanceBetween(a, b)
     return #(GetEntityCoords(pedA) - GetEntityCoords(pedB))
 end
 
--- ============================================================================
+-- ----------------------------------------------------------------------------
 -- EMS net events
--- ============================================================================
+-- ----------------------------------------------------------------------------
 local function emsGive(src, targetId)
+    if rateLimited(src, 'emsGive', 500) then return end
     targetId = tonumber(targetId)
     if not targetId or targetId <= 0 or targetId == src then return end
 
@@ -153,6 +198,7 @@ local function emsGive(src, targetId)
 end
 
 local function emsRemove(src, targetId)
+    if rateLimited(src, 'emsRemove', 500) then return end
     targetId = tonumber(targetId)
     if not targetId or targetId <= 0 or targetId == src then return end
 
@@ -184,19 +230,59 @@ RegisterNetEvent('nex_crutchsystem:server:requestRemove', function(targetId)
     emsRemove(source, targetId)
 end)
 
--- Internal removal triggered by the hospital NPC flow. Re-validated server-side.
+-- ----------------------------------------------------------------------------
+-- NPC self-remove flow — server is the gate. Only fires if the caller is
+-- actually crutched, and re-validates location against MedicLocations.
+-- ----------------------------------------------------------------------------
+local function nearAnyMedicLocation(src)
+    local ped = GetPlayerPed(src)
+    if ped == 0 then return false end
+    local pos = GetEntityCoords(ped)
+    for _, loc in ipairs(Config.MedicLocations or {}) do
+        local lc = loc.coords
+        if lc and #(pos - vector3(lc.x, lc.y, lc.z)) <= (loc.radius or Config.SpawnDistance or 60.0) then
+            return true
+        end
+    end
+    return false
+end
+
+-- Expose to client.lua via callback so we don't need to listen on a noisy net event.
+exports('PlayerHasCrutch', function(src) return hasCrutchOn(tonumber(src) or 0) end)
+exports('PlayerNearMedic', function(src) return nearAnyMedicLocation(tonumber(src) or 0) end)
+
 RegisterNetEvent('nex_crutchsystem:server:selfRemoveInternal', function()
-    removeCrutch(source)
+    local src = source
+    if rateLimited(src, 'selfRemove', 1000) then return end
+    if not hasCrutchOn(src) then
+        notify(src, "You don't have a crutch to remove.", 'error')
+        return
+    end
+    if not nearAnyMedicLocation(src) then
+        notify(src, 'You must be at a medical center to remove a crutch.', 'error')
+        return
+    end
+    removeCrutch(src)
 end)
 
 AddEventHandler('playerDropped', function()
-    uses[source] = nil
-    forcedPlayers[source] = nil
+    local src = source
+    uses[src]          = nil
+    forcedPlayers[src] = nil
+    equipped[src]      = nil
+    -- Best-effort cleanup of rate-limit keys for this src.
+    for key in pairs(lastAction) do
+        if key:sub(1, #tostring(src) + 1) == (src .. ':') then
+            lastAction[key] = nil
+        end
+    end
 end)
 
 AddEventHandler('onResourceStart', function(resource)
     if resource == GetCurrentResourceName() then
-        uses = {}
+        uses          = {}
         forcedPlayers = {}
+        equipped      = {}
+        lastAction    = {}
     end
 end)

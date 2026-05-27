@@ -20,23 +20,15 @@ local function CreateLocationBlip(location)
     blips[#blips + 1] = blip
 end
 
-local function PlayRemovalAnimation(npc)
+local function StartNpcAnimation(npc)
     local dict = Config.Animation.dict
     local anim = Config.Animation.anim
-
     lib.requestAnimDict(dict)
     TaskPlayAnim(npc, dict, anim, 8.0, -8.0, Config.Animation.duration, 1, 0, false, false, false)
+end
 
-    local success = lib.progressBar({
-        duration     = Config.Animation.duration,
-        label        = 'Removing crutch...',
-        useWhileDead = false,
-        canCancel    = true,
-        disable      = { car = true, move = true, combat = true },
-    })
-
-    ClearPedTasks(npc)
-    return success
+local function StopNpcAnimation(npc)
+    if npc and DoesEntityExist(npc) then ClearPedTasks(npc) end
 end
 
 -- Fire legacy crutch resources' removal hooks (wasabi_crutch, ak47_crutch...).
@@ -52,49 +44,62 @@ local function FireLegacyHooks(playerId)
     end
 end
 
-local function ExecuteRemoval(npc)
-    local price = (Config.ChargeMoney and Config.RemovalPrice) or 0
+-- ----------------------------------------------------------------------------
+-- Three-step medic flow (driven by React):
+--   start    → preflight: canAfford + begin NPC animation
+--   complete → commit:    charge money + remove crutch
+--   cancel   → abort:     stop animation, no charge
+-- ----------------------------------------------------------------------------
+MedicFlow = MedicFlow or {}
 
+function MedicFlow.start(npc)
+    if not npc or not DoesEntityExist(npc) then
+        return { ok = false, error = 'No medic nearby.' }
+    end
+    if not (CrutchState and CrutchState.isUsing and CrutchState.isUsing()) then
+        return { ok = false, error = 'You are not using a crutch.' }
+    end
+
+    local price = (Config.ChargeMoney and Config.RemovalPrice) or 0
     if price > 0 then
         local canAfford = lib.callback.await('nex_crutchsystem:canAfford', false, price)
         if not canAfford then
-            Bridge.Notify(string.format(Config.Notifications.notEnoughMoney, price), 'error')
-            return
+            return { ok = false, error = string.format(Config.Notifications.notEnoughMoney, price) }
         end
     end
 
-    local success = PlayRemovalAnimation(npc)
-    if not success then
-        Bridge.Notify(Config.Notifications.cancelled, 'error')
-        return
-    end
+    StartNpcAnimation(npc)
+    return { ok = true }
+end
+
+function MedicFlow.complete(npc)
+    local price = (Config.ChargeMoney and Config.RemovalPrice) or 0
 
     if price > 0 then
         local charged = lib.callback.await('nex_crutchsystem:chargeMoney', false, price)
         if not charged then
-            Bridge.Notify(string.format(Config.Notifications.notEnoughMoney, price), 'error')
-            return
+            StopNpcAnimation(npc)
+            return { ok = false, error = string.format(Config.Notifications.notEnoughMoney, price) }
         end
     end
 
-    local playerId = GetPlayerServerId(PlayerId())
+    StopNpcAnimation(npc)
 
-    -- Internal removal (the new merged crutch).
+    local playerId = GetPlayerServerId(PlayerId())
     TriggerServerEvent('nex_crutchsystem:server:selfRemoveInternal')
-    -- Legacy resources.
     FireLegacyHooks(playerId)
 
-    Bridge.Notify(Config.Notifications.success .. (price > 0 and (' (-$' .. price .. ')') or ''), 'success')
+    Bridge.Notify(
+        Config.Notifications.success .. (price > 0 and (' (-$' .. price .. ')') or ''),
+        'success'
+    )
     Bridge.OnCrutchRemoved(playerId)
+    return { ok = true }
 end
 
--- Used by nui.lua so we can launch ExecuteRemoval against the NPC the player
--- targeted, after a confirmation in the React dialog.
-MedicFlow = MedicFlow or {}
-function MedicFlow.confirm(npcHandle)
-    if npcHandle and DoesEntityExist(npcHandle) then
-        ExecuteRemoval(npcHandle)
-    end
+function MedicFlow.cancel(npc)
+    StopNpcAnimation(npc)
+    return { ok = true }
 end
 
 local function onTargetSelect(data)
@@ -107,7 +112,28 @@ local function onTargetSelect(data)
             duration    = Config.Animation.duration,
         })
     else
-        ExecuteRemoval(npc)
+        -- Headless fallback: run the whole flow with ox_lib progressBar.
+        local start = MedicFlow.start(npc)
+        if not start.ok then
+            Bridge.Notify(start.error or 'Cannot start.', 'error')
+            return
+        end
+        local ok = lib.progressBar({
+            duration     = Config.Animation.duration,
+            label        = 'Removing crutch...',
+            useWhileDead = false,
+            canCancel    = true,
+            disable      = { car = true, move = true, combat = true },
+        })
+        if not ok then
+            MedicFlow.cancel(npc)
+            Bridge.Notify(Config.Notifications.cancelled, 'error')
+            return
+        end
+        local fin = MedicFlow.complete(npc)
+        if not fin.ok then
+            Bridge.Notify(fin.error or 'Failed.', 'error')
+        end
     end
 end
 
@@ -133,6 +159,12 @@ local function spawnAt(index, location)
             icon     = 'fas fa-crutch',
             label    = Config.ChargeMoney and ('Remove Crutch ($' .. Config.RemovalPrice .. ')') or 'Remove Crutch',
             distance = 2.5,
+            -- Soft pre-filter: the player must actually be using a crutch.
+            -- CrutchState.isUsing() is the local state machine; the server
+            -- still re-validates on selfRemoveInternal.
+            canInteract = function()
+                return CrutchState and CrutchState.isUsing and CrutchState.isUsing()
+            end,
             onSelect = onTargetSelect,
         },
     })

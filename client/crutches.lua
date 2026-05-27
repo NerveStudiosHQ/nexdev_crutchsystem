@@ -8,6 +8,7 @@ local isUsingCrutch  = false
 local crutchObject   = nil
 local walkStyle      = nil
 local isForced       = false
+local forceTotalSecs = 0
 local forceExpiresAt = 0
 
 local function notify(msg, kind)
@@ -81,6 +82,7 @@ local function unequipCrutch()
     isForced       = false
     forceExpiresAt = 0
 
+    pcall(TriggerServerEvent, 'nex_crutchsystem:server:reportState', false)
     safeDeleteCrutch()
 
     local ped = PlayerPedId()
@@ -209,13 +211,13 @@ local function startHUDTicker()
         while isUsingCrutch do
             if isForced then
                 local left = math.max(0, math.floor((forceExpiresAt - GetGameTimer()) / 1000))
-                CrutchState.notifyHUD(true, left)
+                CrutchState.notifyHUD(true, left, forceTotalSecs)
             else
-                CrutchState.notifyHUD(false, 0)
+                CrutchState.notifyHUD(false, 0, 0)
             end
             Wait(1000)
         end
-        CrutchState.notifyHUD(false, 0)
+        CrutchState.notifyHUD(false, 0, 0)
     end)
 end
 
@@ -228,6 +230,7 @@ local function equipCrutch()
     applyClipset()
     createCrutch()
     isUsingCrutch = true
+    pcall(TriggerServerEvent, 'nex_crutchsystem:server:reportState', true)
     startCrutchThread()
     startClipsetEnforcer()
     startHUDTicker()
@@ -290,12 +293,14 @@ local function forceHandler(duration)
 
     if isUsingCrutch then
         isForced = true
+        forceTotalSecs = duration
         forceExpiresAt = GetGameTimer() + (duration * 1000)
         return
     end
 
     if equipCrutchWhenReady(120000) then
         isForced = true
+        forceTotalSecs = duration
         forceExpiresAt = GetGameTimer() + (duration * 1000)
     end
 end
@@ -305,12 +310,14 @@ RegisterNetEvent('nex_crutchsystem:client:forceCrutch', forceHandler)
 local function clearForceHandler()
     isForced = false
     forceExpiresAt = 0
+    forceTotalSecs = 0
 end
 RegisterNetEvent('nex_crutchsystem:client:clearForce', clearForceHandler)
 
 local function forceRemoveHandler()
     isForced = false
     forceExpiresAt = 0
+    forceTotalSecs = 0
     if isUsingCrutch then unequipCrutch() end
 end
 RegisterNetEvent('nex_crutchsystem:client:forceRemove', forceRemoveHandler)
