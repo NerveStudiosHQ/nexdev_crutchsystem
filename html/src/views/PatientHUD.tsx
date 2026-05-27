@@ -40,7 +40,7 @@ export default function PatientHUD({ secondsLeft, secondsTotal }: Props) {
       <div
         className={[
           'relative min-w-[240px] rounded-xl overflow-hidden',
-          'bg-black/75 backdrop-blur-md',
+          'bg-ink-50',
           'border border-white/15 shadow-panel',
           warning ? 'animate-pulse-bar' : '',
         ].join(' ')}
