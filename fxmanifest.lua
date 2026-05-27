@@ -39,3 +39,8 @@ files {
 dependencies {
     'ox_lib',
 }
+
+escrow_ignore {
+    'config.lua',
+    'bridge/*.lua',
+}
