@@ -50,6 +50,20 @@ Config.RemoveDistance = 5.0
 -- ============================================================================
 Config.NPCModel = 's_m_m_doctor_01'
 
+-- How the player interacts with the hospital medic NPC.
+--   'target' = ox_target third-eye (requires ox_target running)
+--   'textui' = ox_lib proximity prompt + key bind (no ox_target needed)
+Config.Interaction = 'target'
+
+-- Proximity-prompt options used when Config.Interaction = 'textui'.
+Config.TextUI = {
+    distance = 2.0,                       -- meters to NPC before prompt shows
+    label    = '[E] Remove Crutch',       -- string shown in the prompt
+    key      = 38,                        -- control id: 38 = E (see https://docs.fivem.net/docs/game-references/controls)
+    icon     = 'crutch',                  -- font-awesome icon (omit 'fa-')
+    position = 'right-center',            -- 'right-center', 'left-center', 'top-center', 'bottom-center'
+}
+
 -- Enable charging money for crutch removal at the hospital NPC.
 Config.ChargeMoney   = true
 Config.RemovalPrice  = 2500
@@ -105,7 +119,7 @@ Config.UI = {
     -- Patient HUD anchor. One of:
     --   'top', 'right', 'bottom', 'left',
     --   'top-left', 'top-right', 'bottom-left', 'bottom-right'
-    HUDPosition   = 'bottom-left',
+    HUDPosition   = 'right',
 }
 
 Config.Notifications = {

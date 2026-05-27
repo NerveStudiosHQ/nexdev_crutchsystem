@@ -137,6 +137,68 @@ local function onTargetSelect(data)
     end
 end
 
+-- ----------------------------------------------------------------------------
+-- Interaction mode dispatch
+-- ----------------------------------------------------------------------------
+local function isCrutchedLocal()
+    return CrutchState and CrutchState.isUsing and CrutchState.isUsing()
+end
+
+local function attachTarget(index, npc)
+    exports.ox_target:addLocalEntity(npc, {
+        {
+            name     = 'nex_crutchsystem_npc_' .. index,
+            icon     = 'fas fa-crutch',
+            label    = Config.ChargeMoney and ('Remove Crutch ($' .. Config.RemovalPrice .. ')') or 'Remove Crutch',
+            distance = 2.5,
+            canInteract = function() return isCrutchedLocal() end,
+            onSelect = onTargetSelect,
+        },
+    })
+end
+
+local function detachTarget(npc)
+    if GetResourceState('ox_target') == 'started' then
+        pcall(function() exports.ox_target:removeLocalEntity(npc) end)
+    end
+end
+
+-- textUI mode: per-NPC thread that polls distance + watches the configured key.
+-- Adaptive sleep: 500ms when far, 0ms while in range so the key feels snappy.
+local function attachTextUI(index, npc)
+    CreateThread(function()
+        local tu      = Config.TextUI or {}
+        local maxDist = tonumber(tu.distance) or 2.0
+        local key     = tonumber(tu.key) or 38
+        local shown   = false
+        local label   = tu.label or '[E] Remove Crutch'
+
+        while spawned[index] == npc do
+            local ped  = PlayerPedId()
+            local dist = #(GetEntityCoords(ped) - GetEntityCoords(npc))
+            if dist <= maxDist and isCrutchedLocal() then
+                if not shown then
+                    shown = true
+                    lib.showTextUI(label, { icon = tu.icon, position = tu.position })
+                end
+                if IsControlJustReleased(0, key) then
+                    lib.hideTextUI()
+                    shown = false
+                    CreateThread(function() onTargetSelect({ entity = npc }) end)
+                end
+                Wait(0)
+            else
+                if shown then
+                    shown = false
+                    lib.hideTextUI()
+                end
+                Wait(dist > 10.0 and 500 or 100)
+            end
+        end
+        if shown then lib.hideTextUI() end
+    end)
+end
+
 local function spawnAt(index, location)
     if spawned[index] then return end
     if not lib.requestModel(pedModel, 10000) then return end
@@ -153,36 +215,28 @@ local function spawnAt(index, location)
 
     spawned[index] = npc
 
-    exports.ox_target:addLocalEntity(npc, {
-        {
-            name     = 'nex_crutchsystem_npc_' .. index,
-            icon     = 'fas fa-crutch',
-            label    = Config.ChargeMoney and ('Remove Crutch ($' .. Config.RemovalPrice .. ')') or 'Remove Crutch',
-            distance = 2.5,
-            -- Soft pre-filter: the player must actually be using a crutch.
-            -- CrutchState.isUsing() is the local state machine; the server
-            -- still re-validates on selfRemoveInternal.
-            canInteract = function()
-                return CrutchState and CrutchState.isUsing and CrutchState.isUsing()
-            end,
-            onSelect = onTargetSelect,
-        },
-    })
+    if Config.Interaction == 'textui' then
+        attachTextUI(index, npc)
+    else
+        attachTarget(index, npc)
+    end
 end
 
 local function despawnAt(index)
     local npc = spawned[index]
     if not npc then return end
     if DoesEntityExist(npc) then
-        exports.ox_target:removeLocalEntity(npc)
+        if Config.Interaction ~= 'textui' then
+            detachTarget(npc)
+        end
         DeleteEntity(npc)
     end
     spawned[index] = nil
 end
 
 CreateThread(function()
-    if GetResourceState('ox_target') ~= 'started' then
-        print('^3[nex_crutchsystem]^7 ox_target not started — hospital NPC interaction disabled.')
+    if Config.Interaction ~= 'textui' and GetResourceState('ox_target') ~= 'started' then
+        print('^3[nex_crutchsystem]^7 ox_target not started — hospital NPC interaction disabled. (Set Config.Interaction = \'textui\' to skip ox_target.)')
         return
     end
     for i, location in ipairs(Config.MedicLocations) do
