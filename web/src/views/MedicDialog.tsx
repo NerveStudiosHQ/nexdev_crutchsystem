@@ -116,7 +116,7 @@ export default function MedicDialog({ title, info }: Props) {
           </div>
         )}
 
-        <div className="text-xs text-white/50 leading-relaxed border-l-2 border-white/20 pl-3">
+        <div className="text-xs text-white/85 leading-relaxed border-l-2 border-white/30 pl-3">
           You'll play a brief animation, then your crutch is removed. Cancelling
           mid-animation does not charge you.
         </div>
@@ -128,8 +128,8 @@ export default function MedicDialog({ title, info }: Props) {
 function Stat({ label, value, emphasis }: { label: string; value: string; emphasis?: boolean }) {
   return (
     <div className="bg-black/40 border border-white/10 rounded-md px-3 py-2 transition-colors hover:border-white/20">
-      <div className="text-[10px] uppercase tracking-[0.2em] text-white/40">{label}</div>
-      <div className={emphasis ? 'font-display text-lg mt-1 tabular-nums' : 'text-sm mt-1'}>
+      <div className="text-xs text-white/80">{label}</div>
+      <div className={emphasis ? 'text-lg font-semibold mt-1 tabular-nums text-white' : 'text-sm mt-1 text-white'}>
         {value}
       </div>
     </div>
@@ -140,7 +140,7 @@ function ProgressBar({ value }: { value: number }) {
   const pct = Math.round(value * 100);
   return (
     <div className="space-y-1">
-      <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-white/40">
+      <div className="flex items-center justify-between text-xs text-white/85">
         <span>Removing crutch</span>
         <span className="tabular-nums">{pct}%</span>
       </div>

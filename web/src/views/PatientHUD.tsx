@@ -67,17 +67,15 @@ export default function PatientHUD({ secondsLeft, secondsTotal, position = 'bott
               'animate-pulse-bar',
             ].join(' ')}
           />
-          <span className="text-[10px] uppercase tracking-[0.3em] text-white/60">
-            Crutch Prescribed
-          </span>
+          <span className="text-xs font-medium text-white">Crutch Prescribed</span>
         </div>
 
         {/* Countdown */}
         <div className="px-4 py-3 flex items-baseline justify-between gap-4">
-          <span className="text-xs text-white/50">
+          <span className="text-xs text-white/85">
             {warning ? 'Almost done' : 'Auto-unequip in'}
           </span>
-          <span className="font-display text-2xl tracking-wider tabular-nums text-white">
+          <span className="text-2xl font-semibold tabular-nums text-white">
             {format(Math.ceil(smoothed))}
           </span>
         </div>

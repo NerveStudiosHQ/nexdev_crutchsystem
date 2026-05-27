@@ -51,12 +51,12 @@ export default function AdminPanel({ title, players, setPlayers }: Props) {
     >
       <div className="max-h-[420px] overflow-y-auto -mx-2 px-2">
         {players.length === 0 ? (
-          <div className="py-12 text-center text-white/40 text-sm">
+          <div className="py-12 text-center text-white/85 text-sm">
             No players are currently forced.
           </div>
         ) : (
-          <table className="w-full text-sm">
-            <thead className="text-[10px] uppercase tracking-[0.2em] text-white/40">
+          <table className="w-full text-sm text-white">
+            <thead className="text-xs font-medium text-white/85">
               <tr className="border-b border-white/10">
                 <th className="text-left py-2 px-2">ID</th>
                 <th className="text-left py-2 px-2">Name</th>
@@ -68,10 +68,10 @@ export default function AdminPanel({ title, players, setPlayers }: Props) {
             <tbody>
               {players.map((p) => (
                 <tr key={p.id} className="border-b border-white/5 hover:bg-white/5">
-                  <td className="py-2 px-2 font-mono">{p.id}</td>
+                  <td className="py-2 px-2 tabular-nums">{p.id}</td>
                   <td className="py-2 px-2 truncate max-w-[180px]">{p.name}</td>
-                  <td className="py-2 px-2 text-white/60">{p.sourceLabel ?? '—'}</td>
-                  <td className="py-2 px-2 font-mono tabular-nums">{format(p.secondsLeft)}</td>
+                  <td className="py-2 px-2 text-white/85">{p.sourceLabel ?? '—'}</td>
+                  <td className="py-2 px-2 tabular-nums">{format(p.secondsLeft)}</td>
                   <td className="py-2 px-2 text-right">
                     <Button
                       variant="danger"

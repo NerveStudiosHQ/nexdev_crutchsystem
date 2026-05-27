@@ -45,10 +45,8 @@ function Action({
       onClick={onClick}
       className="text-left bg-black/40 border border-white/10 hover:border-white/40 hover:bg-white/5 transition-colors rounded-lg px-4 py-3 group"
     >
-      <div className="font-display tracking-wide text-base text-white group-hover:text-white">
-        {label}
-      </div>
-      <div className="text-xs text-white/50 mt-1 leading-relaxed">{hint}</div>
+      <div className="text-base font-semibold text-white">{label}</div>
+      <div className="text-xs text-white/85 mt-1 leading-relaxed">{hint}</div>
     </button>
   );
 }

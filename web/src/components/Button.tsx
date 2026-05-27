@@ -52,7 +52,7 @@ export default function Button({
       onClick={handleClick}
       className={[
         'inline-flex items-center justify-center gap-2',
-        'px-4 py-2 rounded-md text-sm font-medium tracking-wide',
+        'px-4 py-2 rounded-md text-sm font-medium',
         'transition-all duration-150 ease-out',
         'active:scale-[0.97] focus-visible:ring-1 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-50',
         'disabled:cursor-not-allowed disabled:active:scale-100',
