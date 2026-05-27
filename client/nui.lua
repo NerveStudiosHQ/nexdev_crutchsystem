@@ -191,9 +191,12 @@ RegisterNUICallback('admin:close', function(_, cb)
     cb({ ok = true })
 end)
 
-RegisterCommand('crutchui', function()
-    openAdminPanel()
-end, false)
+do
+    local adminCmd = Config.Commands and Config.Commands.admin
+    if type(adminCmd) == 'string' and adminCmd ~= '' then
+        RegisterCommand(adminCmd, function() openAdminPanel() end, false)
+    end
+end
 
 -- Generic escape hatch: close from inside the React app.
 RegisterNUICallback('close', function(_, cb)

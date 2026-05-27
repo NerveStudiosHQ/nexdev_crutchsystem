@@ -108,3 +108,14 @@ Config.Notifications = {
     notEnoughMoney  = 'You need $%s to remove the crutch!',
     cancelled       = 'Crutch removal cancelled.',
 }
+
+-- ============================================================================
+-- Chat commands
+-- ============================================================================
+-- Names registered with the chat. Set any entry to false (or '') to skip
+-- registering that command entirely.
+Config.Commands = {
+    add    = 'addcrutch',    -- /addcrutch    <id> [seconds]   (group.admin)
+    remove = 'removecrutch', -- /removecrutch <id>             (group.admin)
+    admin  = 'crutchui',     -- /crutchui                       (opens React admin panel; server callback gates it)
+}
