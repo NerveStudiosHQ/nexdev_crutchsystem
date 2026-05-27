@@ -84,7 +84,7 @@ Config.MedicLocations = {
             sprite  = 61,
             color   = 2,
             scale   = 0.8,
-            label   = 'Medical Center',
+            label   = 'Crutch Doctor',
         },
     },
 }
