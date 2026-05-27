@@ -14,8 +14,7 @@ export default function Panel({ title, subtitle, children, footer, width = 'w-[4
       className={`${width} bg-ink-50 text-white border border-white/10 shadow-panel rounded-2xl overflow-hidden`}
     >
       <header className="px-6 pt-5 pb-4 border-b border-white/10">
-        <div className="text-[10px] uppercase tracking-[0.3em] text-white/40">nex_crutchsystem</div>
-        <h1 className="font-display text-2xl tracking-wide text-white mt-1">{title}</h1>
+        <h1 className="font-display text-2xl tracking-wide text-white">{title}</h1>
         {subtitle && <p className="text-sm text-white/60 mt-1">{subtitle}</p>}
       </header>
       <div className="px-6 py-5">{children}</div>
