@@ -1,0 +1,197 @@
+# nex_crutchsystem
+
+A framework-agnostic crutch system for FiveM. Players can equip an inventory crutch item, EMS can prescribe / remove crutches on patients, and a hospital medic NPC can remove crutches for a price. Drop-in compatible with any ambulance job that sets a recognized job name.
+
+---
+
+## Features
+
+- **Usable inventory item** — toggle the crutch on/off; configurable use count before the item breaks
+- **EMS prescribe / remove** — third-eye option on any player; takes a crutch from EMS inventory and force-equips the patient for a configurable duration
+- **Auto-force support** — exposed `ForceCrutch` export so an ambulance job can apply a crutch after check-in / respawn
+- **Hospital medic NPC** — spawns at configured medical centers; removes the crutch in exchange for money; auto-validated server-side
+- **Framework auto-detect** — works with ESX, qb-core, qbx_core, and ND_Core out of the box; ox_inventory is the preferred inventory
+- **React + Tailwind NUI** (prebuilt, ships in `web/dist/`) — medic dialog, EMS menu, patient HUD, admin panel; all monochrome, no backdrop blur, fade transitions
+- **Admin tooling** — `/addcrutch`, `/removecrutch`, `/crutchadmin` (all command names configurable)
+- **Rate-limited & server-validated** — every player-triggered event is throttled and re-checked server-side (crutch state, money, medic proximity, EMS distance, EMS job)
+
+---
+
+## Dependencies
+
+| Dependency | Required | Notes |
+|---|---|---|
+| [`ox_lib`](https://github.com/overextended/ox_lib) | yes | callbacks, notifications, command registration, textUI, points |
+| Inventory | one of | `ox_inventory` (recommended), `qb-inventory`, ESX's legacy inventory |
+| Framework | one of | `qbx_core`, `qb-core`, `es_extended`, `ND_Core` |
+| [`ox_target`](https://github.com/overextended/ox_target) | optional | needed for the EMS player target option and for the medic NPC when `Config.Interaction = 'target'` |
+
+---
+
+## Installation
+
+1. Drop the `nex_crutchsystem/` folder into your resources tree (e.g. `resources/[assets]/[crutchsystem]/nex_crutchsystem`).
+2. Add to `server.cfg`:
+   ```cfg
+   ensure ox_lib
+   ensure ox_inventory   # if you use it
+   ensure ox_target      # if you want the target option
+   ensure nex_crutchsystem
+   ```
+3. Register the `crutch` item in your inventory. A ready-to-paste snippet is in [`install/items.lua`](install/items.lua) (covers ox_inventory, QBCore/Qbox, ESX).
+4. Copy `install/crutch.png` into your inventory's image folder:
+   - `ox_inventory/web/images/crutch.png`
+   - `qb-inventory/html/images/crutch.png`
+5. Restart the server (or `ensure nex_crutchsystem`).
+
+The NUI ships **prebuilt** in `web/dist/`. You don't need Node/Bun to run the resource. (Rebuild is only necessary if you edit `web/src/*`.)
+
+---
+
+## Commands
+
+All names are configurable via `Config.Commands` in `config.lua`. Set any value to `false` or `''` to skip registering that command entirely.
+
+| Default | Restriction | Description |
+|---|---|---|
+| `/addcrutch <id> [seconds]` | `group.admin` ACE | Force a crutch onto a player. `seconds` defaults to `Config.ForceDuration`. |
+| `/removecrutch <id>` | `group.admin` ACE | Clear a player's force lock and unequip immediately. |
+| `/crutchadmin` | open | Opens the React admin panel. The server-side `nex_crutchsystem:admin:list` callback rejects non-admins. |
+
+---
+
+## Configuration highlights
+
+Open [`config.lua`](config.lua) for the full annotated config. The most-asked-about settings:
+
+```lua
+-- Allowed ambulance job names (any framework — bridge just reads job.name)
+Config.AllowedJobs = {
+    ['ambulance'] = true, ['ems'] = true, ['doctor'] = true,
+    ['ems_chief'] = true, ['medic'] = true, ['paramedic'] = true,
+}
+
+-- Auto-force duration when EMS gives a crutch (seconds; 0 = no force lock)
+Config.ForceDuration = 10 * 60
+
+-- Hospital NPC removal pricing
+Config.ChargeMoney  = true
+Config.RemovalPrice = 2500
+Config.MoneyAccount = 'cash' -- or 'bank'
+
+-- Where to spawn medic NPCs and place blips
+Config.MedicLocations = {
+    {
+        name   = 'Pillbox Medical Center',
+        coords = vector4(296.27, -591.97, 43.27, 73.70),
+        radius = 50.0,
+        blip   = { enabled = true, sprite = 61, color = 2, scale = 0.8, label = 'Crutch Doctor' },
+    },
+}
+
+-- ox_target third-eye OR ox_lib textUI proximity prompt
+Config.Interaction = 'target' -- or 'textui'
+Config.TextUI = {
+    distance = 2.0, label = '[E] Remove Crutch', key = 38,
+    icon = 'crutch', position = 'right-center',
+}
+
+-- UI master switch + per-flow toggles
+Config.UI = {
+    Enabled = true, MedicDialog = true, EmsMenu = true,
+    PatientHUD = true, AdminPanel = true,
+    HUDPosition = 'bottom-left', -- top, right, bottom, left, or any corner
+}
+```
+
+---
+
+## Exports
+
+All exports are server-side unless noted. Resource name is `nex_crutchsystem`.
+
+| Export | Returns | Use case |
+|---|---|---|
+| `ForceCrutch(target, durationSeconds?, label?)` | `boolean` | Force-equip a crutch on a player. Used by ambulance jobs after check-in/respawn. `label` is shown in the admin panel (default `'EMS'`). |
+| `ClearForce(target)` | `boolean` | Removes the force lock without unequipping. |
+| `RemoveCrutch(target)` | `boolean` | Clears the force lock AND unequips the prop. |
+| `ListForced()` | `table[]` | Snapshot of every currently-forced player: `{ id, name, secondsLeft, sourceLabel }`. |
+| `IsPlayerCrutched(src)` | `boolean` | Is this player currently using a crutch (item-use or force). |
+| `PlayerHasCrutch(src)` | `boolean` | Alias of `IsPlayerCrutched`. |
+| `PlayerNearMedic(src)` | `boolean` | Is the player within any `Config.MedicLocations` radius. |
+| `useCrutch(source, item, slot, data)` | — | ox_inventory `server.export` target for the `crutch` item. Don't call directly. |
+
+**Client-side exports** (resource `nex_crutchsystem`):
+
+| Export | Returns |
+|---|---|
+| `SetWalkStyle(walk)` | sets the clip-set to restore after unequip |
+| `IsUsingCrutch()` | `boolean` |
+| `IsForced()` | `boolean` |
+
+### Example: ambulance job auto-force after revive
+
+```lua
+-- in your ambulancejob server script, after a successful revive:
+exports.nex_crutchsystem:ForceCrutch(playerId, 600, 'EMS')
+```
+
+### Example: read crutched state from another resource
+
+```lua
+if exports.nex_crutchsystem:IsPlayerCrutched(source) then
+    -- e.g. block running, disable sprint sound, etc.
+end
+```
+
+---
+
+## Net events
+
+Only the events you'd reasonably trigger from another resource are listed.
+
+**Server → client** (trigger from server):
+
+| Event | Args | Equivalent export |
+|---|---|---|
+| `nex_crutchsystem:client:crutch` | — | toggle from inventory use |
+| `nex_crutchsystem:client:forceCrutch` | `duration?` | `ForceCrutch` |
+| `nex_crutchsystem:client:clearForce` | — | `ClearForce` |
+| `nex_crutchsystem:client:forceRemove` | — | `RemoveCrutch` |
+
+Prefer exports over events when calling from another resource — exports also update the server's `equipped[]` / `forcedPlayers[]` tracking.
+
+---
+
+## How removal at the medic NPC works
+
+```
+player walks into MedicLocation radius
+  → NPC spawns + blip shows
+  → ox_target or textUI prompt appears (gated by local "have crutch" check)
+  → click / press E
+    → React medic dialog opens (or ox_lib progressBar if UI disabled)
+    → "Pay $X" / "Remove Crutch"
+      → server `canAfford`        validates: price + has-crutch + near-medic + has-money
+      → NPC plays the animation
+      → React drives the visible progress bar (RAF) for Config.Animation.duration
+      → server `chargeMoney`      validates again + charges
+      → server `selfRemoveInternal` clears the crutch
+      → legacy hooks fire (wasabi_crutch, ak47_crutch — if running)
+```
+
+Every server callback is rate-limited and re-checks the player's state. Spoofing the NUI events on the client can't bypass any of the gates.
+
+---
+
+## Compatibility notes
+
+- **Any ambulance resource** — the bridge only reads `playerData.job.name`, so as long as your ambulance job sets a name listed in `Config.AllowedJobs`, EMS interactions work. No hardcoding to a specific ambulance script.
+- **Legacy crutch resources** — the hospital NPC also fires removal hooks for `wasabi_crutch`, `ak47_crutch`, and `ak47_qb_crutch` (see `Config.CrutchResources`). Lets you run this alongside another crutch script during a migration. Empty the table if you don't want this.
+- **Inventory** — ox_inventory is preferred (cleanest integration). For QB / ESX inventories use the `CreateUseableItem` / `RegisterUsableItem` snippets in `install/items.lua`.
+
+---
+
+## License
+
+Use it. Fork it. Don't resell it as-is.
