@@ -122,5 +122,5 @@ Config.Notifications = {
 Config.Commands = {
     add    = 'addcrutch',    -- /addcrutch    <id> [seconds]   (group.admin)
     remove = 'removecrutch', -- /removecrutch <id>             (group.admin)
-    admin  = 'crutchui',     -- /crutchui                       (opens React admin panel; server callback gates it)
+    admin  = 'crutchadmin',  -- /crutchadmin                    (opens React admin panel; server callback gates it)
 }
