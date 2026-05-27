@@ -24,7 +24,7 @@ export async function fetchNui<T = unknown>(action: string, data: Record<string,
 export type NuiMessage =
   | { action: 'show'; data: ShowPayload }
   | { action: 'hide'; data: Record<string, never> }
-  | { action: 'hud'; data: { active: boolean; secondsLeft: number } }
+  | { action: 'hud'; data: { active: boolean; secondsLeft: number; secondsTotal: number } }
   | { action: 'config'; data: { theme: string; flows: Record<string, unknown>; currencySymbol: string } };
 
 export type ShowPayload =
