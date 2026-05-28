@@ -27,6 +27,7 @@ server_scripts {
     'server/crutches.lua',
     'server/medic_npc.lua',
     'server/admin.lua',
+    'server/version_check.lua',
 }
 
 ui_page 'web/dist/index.html'
