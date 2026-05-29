@@ -213,6 +213,7 @@ CreateThread(function()
     Wait(500)
     send('config', {
         theme           = Config.UI.Theme,
+        accent          = Config.UI.AccentColor or '#ffffff',
         flows           = Config.UI,
         currencySymbol  = '$',
     })

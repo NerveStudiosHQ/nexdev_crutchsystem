@@ -1,8 +1,9 @@
-import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { motion, type HTMLMotionProps } from 'framer-motion';
 
-type Variant = 'primary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'ghost' | 'danger' | 'subtle';
 
-type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> & {
+type Props = Omit<HTMLMotionProps<'button'>, 'onClick' | 'children'> & {
   variant?: Variant;
   loading?: boolean;
   loadingLabel?: string;
@@ -10,16 +11,13 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> & {
   children?: ReactNode;
 };
 
-const styles: Record<Variant, string> = {
-  primary:
-    'bg-white text-black hover:bg-ink-900 disabled:bg-white/30 disabled:text-black/40 ' +
-    'shadow-[0_4px_14px_-4px_rgba(255,255,255,0.35)] hover:shadow-[0_6px_18px_-4px_rgba(255,255,255,0.55)]',
-  ghost:
-    'bg-transparent text-white border border-white/20 hover:bg-white/10 hover:border-white/40 ' +
-    'disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:border-white/20',
-  danger:
-    'bg-transparent text-white border border-white/40 hover:bg-white hover:text-black ' +
-    'disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-white',
+// Maps each variant to its nex component class. The whole set re-themes from the
+// single --nex-accent-rgb var, so a primary button is white-on-black by default.
+const VARIANT_CLASS: Record<Variant, string> = {
+  primary: 'nex-btn-primary',
+  ghost:   'nex-btn',
+  danger:  'nex-btn-danger',
+  subtle:  'nex-btn-ghost',
 };
 
 export default function Button({
@@ -32,9 +30,10 @@ export default function Button({
   disabled,
   ...rest
 }: Props) {
+  // Async onClick → auto busy/spinner until the promise settles.
   const [busy, setBusy] = useState(false);
   const isLoading = loadingProp ?? busy;
-  const isDisabled = disabled || isLoading;
+  const isDisabled = !!disabled || isLoading;
 
   const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
     if (!onClick || isDisabled) return;
@@ -46,23 +45,27 @@ export default function Button({
   };
 
   return (
-    <button
+    <motion.button
+      whileTap={isDisabled ? undefined : { scale: 0.97 }}
+      transition={{ type: 'spring', stiffness: 600, damping: 30 }}
       {...rest}
       disabled={isDisabled}
       onClick={handleClick}
-      className={[
-        'inline-flex items-center justify-center gap-2',
-        'px-4 py-2 rounded-md text-sm font-medium',
-        'transition-all duration-150 ease-out',
-        'active:scale-[0.97] focus-visible:ring-1 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-50',
-        'disabled:cursor-not-allowed disabled:active:scale-100',
-        styles[variant],
-        className,
-      ].join(' ')}
+      className={[VARIANT_CLASS[variant], 'disabled:cursor-not-allowed', className].join(' ')}
     >
-      {isLoading && <Spinner />}
-      <span>{isLoading ? loadingLabel : children}</span>
-    </button>
+      {/* Render icon + label as direct flex children of the button so the
+          button's `items-center gap-2` lays them out in a row. (Tailwind's
+          preflight makes <svg> display:block, which would stack an icon above
+          the text if they were wrapped in an inline <span> together.) */}
+      {isLoading ? (
+        <>
+          <Spinner />
+          {loadingLabel}
+        </>
+      ) : (
+        children
+      )}
+    </motion.button>
   );
 }
 

@@ -116,6 +116,12 @@ Config.UI = {
     AdminPanel    = true, -- /crutchui admin command
     Theme         = 'monochrome', -- visual theme key; the React app reads this
 
+    -- Accent color that drives the ENTIRE UI (buttons, glows, bars, highlights).
+    -- White-on-black by default; set any hex ('#ffffff', '#e11d48', '#22d3ee')
+    -- or an 'r,g,b' triplet to recolor every menu/HUD at once. On-accent text
+    -- (e.g. primary buttons) auto-flips black/white for readability.
+    AccentColor   = '#ffffff',
+
     -- Patient HUD anchor. One of:
     --   'top', 'right', 'bottom', 'left',
     --   'top-left', 'top-right', 'bottom-left', 'bottom-right'

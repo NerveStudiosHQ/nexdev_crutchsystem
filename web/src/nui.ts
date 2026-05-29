@@ -3,7 +3,7 @@
 // resource name so the harness can be tested out-of-game.
 
 export const resourceName = (): string => {
-  // @ts-expect-error - injected by CEF in-game
+  // GetParentResourceName is injected by CEF in-game; the cast covers dev too.
   return (window as any).GetParentResourceName?.() ?? 'nex_crutchsystem';
 };
 
@@ -25,7 +25,7 @@ export type NuiMessage =
   | { action: 'show'; data: ShowPayload }
   | { action: 'hide'; data: Record<string, never> }
   | { action: 'hud'; data: { active: boolean; secondsLeft: number; secondsTotal: number; position?: HudPosition } }
-  | { action: 'config'; data: { theme: string; flows: Record<string, unknown>; currencySymbol: string } };
+  | { action: 'config'; data: { theme: string; accent?: string; flows: Record<string, unknown>; currencySymbol: string } };
 
 export type ShowPayload =
   | { view: 'medic'; title: string; info: { price: number; account: string; chargeMoney: boolean; duration: number } }
