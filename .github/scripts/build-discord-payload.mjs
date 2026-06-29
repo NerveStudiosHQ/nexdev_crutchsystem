@@ -102,6 +102,16 @@ function fmtDate(iso) {
 }
 
 const sections = parseSections(RELEASE_BODY);
+
+// Fallback: curated notes that don't use the recognized `### Added/Changed/Fixed/
+// Notes` subheadings (e.g. a CHANGELOG entry written as plain bullets) would
+// otherwise be silently dropped. If nothing was parsed but the body has content,
+// render the whole thing under Notes so the announcement is never empty.
+if (!sections.added && !sections.changed && !sections.fixed && !sections.notes && !sections.files
+    && RELEASE_BODY.trim()) {
+  sections.notes = RELEASE_BODY.trim();
+}
+
 const bannerUrl = detectBanner();
 const changedFilesText = sections.files?.trim() || autoChangedFiles();
 
