@@ -11,6 +11,14 @@ project adheres to [Semantic Versioning](https://semver.org/).
 > (`curatedNotes()`), and posts them to Discord. With no matching section it falls
 > back to auto-generated notes parsed from commit messages.
 
+## v1.0.2
+
+- **i18n:** Locales migrated to the ox_lib JSON system. Translations now live
+  in `locales/en.json`; drop a `locales/<code>.json` file to add a language.
+- **Config:** Added `Config.Locale` to select the active language.
+- **Fix:** `Config.CrutchItem = false` now correctly disables the inventory
+  item path. EMS prescribe / force-apply still works without an item.
+
 ## v1.0.1-hotfix1
 
 Baseline changelog entry for the current shipped release.
