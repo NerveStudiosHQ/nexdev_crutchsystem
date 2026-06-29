@@ -53,6 +53,7 @@ exports('IsPlayerCrutched', function(src) return hasCrutchOn(tonumber(src) or 0)
 -- ----------------------------------------------------------------------------
 local function useCrutch(source, item, slot, data)
     if not source or source <= 0 then return end
+    if not Config.CrutchItem then return end -- item-use path disabled
     if rateLimited(source, 'use', 250) then return end
 
     local current = getUses(source) + 1
@@ -64,7 +65,7 @@ local function useCrutch(source, item, slot, data)
 
     if current >= Config.TimeUsedBeforeDelete then
         Wait(50)
-        local removed = Bridge.RemoveItem(source, Config.CrutchItem or 'crutch', 1, slot)
+        local removed = Bridge.RemoveItem(source, Config.CrutchItem, 1, slot)
         if removed then notify(source, locale('info.broken'), 'error') end
         uses[source] = 0
     else
@@ -93,10 +94,10 @@ local function forceApply(target, duration, label)
     duration = tonumber(duration) or Config.ForceDuration
     if duration <= 0 then duration = Config.ForceDuration end
 
-    if Config.ForceGiveItem then
-        local count = Bridge.HasItem(target, Config.CrutchItem or 'crutch') or 0
+    if Config.ForceGiveItem and Config.CrutchItem then
+        local count = Bridge.HasItem(target, Config.CrutchItem) or 0
         if count < 1 then
-            local added = Bridge.AddItem(target, Config.CrutchItem or 'crutch', Config.ForceItemAmount or 1)
+            local added = Bridge.AddItem(target, Config.CrutchItem, Config.ForceItemAmount or 1)
             if not added then
                 notify(target, "EMS tried to give you a crutch but your inventory is full.", 'error')
             end
@@ -181,15 +182,18 @@ local function emsGive(src, targetId)
         return
     end
 
-    local hasCrutch = Bridge.HasItem(src, Config.CrutchItem or 'crutch') or 0
-    if hasCrutch < 1 then
-        notify(src, locale('ems.no_crutch_self'), 'error')
-        return
-    end
+    -- Only require/consume a physical item when the item path is enabled.
+    if Config.CrutchItem then
+        local hasCrutch = Bridge.HasItem(src, Config.CrutchItem) or 0
+        if hasCrutch < 1 then
+            notify(src, locale('ems.no_crutch_self'), 'error')
+            return
+        end
 
-    if not Bridge.RemoveItem(src, Config.CrutchItem or 'crutch', 1) then
-        notify(src, locale('ems.could_not_remove'), 'error')
-        return
+        if not Bridge.RemoveItem(src, Config.CrutchItem, 1) then
+            notify(src, locale('ems.could_not_remove'), 'error')
+            return
+        end
     end
 
     forceApply(targetId, nil, 'EMS')
