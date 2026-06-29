@@ -1,4 +1,9 @@
 -- Shared helpers used on both sides.
+
+-- Load ox_lib locales from locales/<locale>.json (driven by the `ox:locale`
+-- convar, defaults to 'en'). Strings are then read via locale('key', ...).
+lib.locale()
+
 Util = Util or {}
 
 function Util.isEmsJob(jobName)

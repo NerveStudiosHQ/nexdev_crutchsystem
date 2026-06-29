@@ -44,12 +44,12 @@ end
 
 local function canPlayerEquipCrutch()
     local ped = PlayerPedId()
-    if IsPedArmed(ped, 7) then            return false, Locale.info.weapon end
-    if IsPedInAnyVehicle(ped, false) then return false, Locale.info.vehicle end
-    if IsEntityDead(ped) then             return false, Locale.info.dead    end
-    if IsPedInMeleeCombat(ped) then       return false, Locale.info.combat  end
-    if IsPedFalling(ped) then             return false, Locale.info.falling end
-    if IsPedRagdoll(ped) then             return false, Locale.info.ragdoll end
+    if IsPedArmed(ped, 7) then            return false, locale('info.weapon')  end
+    if IsPedInAnyVehicle(ped, false) then return false, locale('info.vehicle') end
+    if IsEntityDead(ped) then             return false, locale('info.dead')    end
+    if IsPedInMeleeCombat(ped) then       return false, locale('info.combat')  end
+    if IsPedFalling(ped) then             return false, locale('info.falling') end
+    if IsPedRagdoll(ped) then             return false, locale('info.ragdoll') end
     return true
 end
 
@@ -131,7 +131,7 @@ local function startCrutchThread()
                         if not IsPedFalling(ped) and not IsPedRagdoll(ped) then
                             local dist = #(GetEntityCoords(ped) - GetEntityCoords(crutchObject))
                             if dist < 2.0 then
-                                displayHelpText(Locale.info.pickup)
+                                displayHelpText(locale('info.pickup'))
                                 if IsControlJustReleased(0, 38) then
                                     loadAnimDict(Config.pickupAnim.dict)
                                     TaskPlayAnim(ped, Config.pickupAnim.dict, Config.pickupAnim.name, 2.0, 2.0, -1, 0, 0, false, false, false)
@@ -276,7 +276,7 @@ exports('IsForced', function() return isForced end)
 local function toggleHandler()
     if isUsingCrutch then
         if isForced and GetGameTimer() < forceExpiresAt then
-            notify(Locale.info.forced, 'error')
+            notify(locale('info.forced'), 'error')
             return
         end
         unequipCrutch()

@@ -1,0 +1,23 @@
+{
+    "info.ragdoll": "You can't use a crutch while you are in ragdoll!",
+    "info.falling": "You can't use a crutch while you are falling!",
+    "info.combat": "You can't use a crutch while you are in combat!",
+    "info.dead": "You can't use a crutch while you are dead!",
+    "info.vehicle": "You can't use a crutch while you are in a vehicle!",
+    "info.weapon": "You can't use a crutch while having a weapon out!",
+    "info.pickup": "Press ~INPUT_PICKUP~ to pick up your crutch!",
+    "info.forced": "Your crutch was prescribed by EMS - you can't put it down yet.",
+    "info.uses_left": "You can use this crutch %s more time(s).",
+    "info.broken": "Your crutch broke and has been removed.",
+
+    "ems.not_ems": "Only EMS can do that.",
+    "ems.invalid_target": "Invalid target.",
+    "ems.too_far": "Target is too far away.",
+    "ems.no_crutch_self": "You don't have a crutch to give.",
+    "ems.could_not_remove": "Could not take a crutch from your inventory.",
+    "ems.gave": "Gave a crutch to ID %s.",
+    "ems.prescribed": "EMS prescribed you a crutch.",
+    "ems.removed_self": "Crutch removed.",
+    "ems.removed_target": "EMS removed your crutch.",
+    "ems.admin_removed": "An admin removed your crutch."
+}

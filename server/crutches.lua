@@ -65,11 +65,11 @@ local function useCrutch(source, item, slot, data)
     if current >= Config.TimeUsedBeforeDelete then
         Wait(50)
         local removed = Bridge.RemoveItem(source, Config.CrutchItem or 'crutch', 1, slot)
-        if removed then notify(source, Locale.info.broken, 'error') end
+        if removed then notify(source, locale('info.broken'), 'error') end
         uses[source] = 0
     else
         local left = Config.TimeUsedBeforeDelete - current
-        notify(source, string.format(Locale.info.uses_left, left), 'inform')
+        notify(source, locale('info.uses_left', left), 'inform')
     end
 end
 
@@ -167,34 +167,34 @@ local function emsGive(src, targetId)
     if not targetId or targetId <= 0 or targetId == src then return end
 
     if not Util.isEmsJob(Bridge.GetJob(src)) then
-        notify(src, Locale.ems.not_ems, 'error')
+        notify(src, locale('ems.not_ems'), 'error')
         return
     end
 
     if not GetPlayerName(targetId) then
-        notify(src, Locale.ems.invalid_target, 'error')
+        notify(src, locale('ems.invalid_target'), 'error')
         return
     end
 
     if distanceBetween(src, targetId) > (Config.GiveDistance or Config.RemoveDistance) then
-        notify(src, Locale.ems.too_far, 'error')
+        notify(src, locale('ems.too_far'), 'error')
         return
     end
 
     local hasCrutch = Bridge.HasItem(src, Config.CrutchItem or 'crutch') or 0
     if hasCrutch < 1 then
-        notify(src, Locale.ems.no_crutch_self, 'error')
+        notify(src, locale('ems.no_crutch_self'), 'error')
         return
     end
 
     if not Bridge.RemoveItem(src, Config.CrutchItem or 'crutch', 1) then
-        notify(src, Locale.ems.could_not_remove, 'error')
+        notify(src, locale('ems.could_not_remove'), 'error')
         return
     end
 
     forceApply(targetId, nil, 'EMS')
-    notify(src, string.format(Locale.ems.gave, targetId), 'success')
-    notify(targetId, Locale.ems.prescribed, 'inform')
+    notify(src, locale('ems.gave', targetId), 'success')
+    notify(targetId, locale('ems.prescribed'), 'inform')
 end
 
 local function emsRemove(src, targetId)
@@ -203,23 +203,23 @@ local function emsRemove(src, targetId)
     if not targetId or targetId <= 0 or targetId == src then return end
 
     if not Util.isEmsJob(Bridge.GetJob(src)) then
-        notify(src, Locale.ems.not_ems, 'error')
+        notify(src, locale('ems.not_ems'), 'error')
         return
     end
 
     if not GetPlayerName(targetId) then
-        notify(src, Locale.ems.invalid_target, 'error')
+        notify(src, locale('ems.invalid_target'), 'error')
         return
     end
 
     if distanceBetween(src, targetId) > Config.RemoveDistance then
-        notify(src, Locale.ems.too_far, 'error')
+        notify(src, locale('ems.too_far'), 'error')
         return
     end
 
     if removeCrutch(targetId) then
-        notify(src, Locale.ems.removed_self, 'success')
-        notify(targetId, Locale.ems.removed_target, 'inform')
+        notify(src, locale('ems.removed_self'), 'success')
+        notify(targetId, locale('ems.removed_target'), 'inform')
     end
 end
 

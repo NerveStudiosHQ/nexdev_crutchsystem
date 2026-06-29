@@ -39,7 +39,7 @@ if removeCmd then
         end
         exports[GetCurrentResourceName()]:RemoveCrutch(targetId)
         notify(source, ('Removed crutch from ID %s.'):format(targetId), 'success')
-        notify(targetId, Locale.ems.admin_removed, 'inform')
+        notify(targetId, locale('ems.admin_removed'), 'inform')
     end)
 end
 
@@ -99,5 +99,5 @@ RegisterNetEvent('nex_crutchsystem:admin:remove', function(targetId)
     end
     exports[GetCurrentResourceName()]:RemoveCrutch(targetId)
     notify(src, ('Removed crutch from ID %s.'):format(targetId), 'success')
-    notify(targetId, Locale.ems.admin_removed, 'inform')
+    notify(targetId, locale('ems.admin_removed'), 'inform')
 end)

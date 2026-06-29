@@ -10,8 +10,13 @@ version '1.0.1-hotfix1'
 shared_scripts {
     '@ox_lib/init.lua',
     'config.lua',
-    'locales/en.lua',
     'shared/util.lua',
+}
+
+files {
+    'locales/*.json',
+    'web/dist/index.html',
+    'web/dist/assets/*',
 }
 
 client_scripts {
@@ -31,11 +36,6 @@ server_scripts {
 }
 
 ui_page 'web/dist/index.html'
-
-files {
-    'web/dist/index.html',
-    'web/dist/assets/*',
-}
 
 dependencies {
     'ox_lib',
