@@ -5,7 +5,7 @@ lua54 'yes'
 name 'nex_crutchsystem'
 author 'NEX Development | Donk'
 description 'Crutch system — usable item, EMS prescribe/remove, hospital NPC remover, framework-agnostic, React/Tailwind NUI'
-version '1.0.2'
+version '1.0.3'
 
 shared_scripts {
     '@ox_lib/init.lua',
