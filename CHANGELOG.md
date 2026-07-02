@@ -15,6 +15,19 @@ project adheres to [Semantic Versioning](https://semver.org/).
 > subheadings — the Discord announcement (`build-discord-payload.mjs`) renders
 > those sections. Bullets written without a subheading are shown under Notes.
 
+## v1.0.4
+
+### Added
+- `Config.BlockCombat` — fully disables fighting while crutched: punching /
+  melee, aiming and shooting are blocked and any drawn weapon is instantly
+  holstered. The crutch no longer drops when the player tries to punch — it
+  stays attached until removed by EMS/admin or paid off at the hospital NPC.
+- `Config.BlockSprint` — blocks sprinting while crutched.
+
+### Notes
+- Both options default to `false`, which keeps the previous behavior
+  (punching detaches the crutch, drawing a weapon hides it).
+
 ## v1.0.3
 
 ### Added
