@@ -66,7 +66,13 @@ local function useCrutch(source, item, slot, data)
     if current >= Config.TimeUsedBeforeDelete then
         Wait(50)
         local removed = Bridge.RemoveItem(source, Config.CrutchItem, 1, slot)
-        if removed then notify(source, locale('info.broken'), 'error') end
+        if removed then
+            notify(source, locale('info.broken'), 'error')
+            Logs.send('item_broken', 'Crutch Item Broke', nil, {
+                Logs.field('Player', Logs.playerBlock(source), true),
+                Logs.field('Uses', tostring(Config.TimeUsedBeforeDelete), true),
+            })
+        end
         uses[source] = 0
     else
         local left = Config.TimeUsedBeforeDelete - current
@@ -133,9 +139,40 @@ local function removeCrutch(target)
     return true
 end
 
-exports('ForceCrutch', forceApply)
+-- Internals shared with sibling server files (admin.lua). They call these
+-- directly — not the exports below — so their actions log under the richer
+-- 'admin' event instead of double-logging through the export wrappers.
+CrutchCore = {
+    forceApply   = forceApply,
+    clearForce   = clearForce,
+    removeCrutch = removeCrutch,
+}
+
+-- Exported entry points are what third-party resources (ambulance jobs) call,
+-- so they log under the 'force' event.
+exports('ForceCrutch', function(target, duration, label)
+    local ok = forceApply(target, duration, label)
+    if ok then
+        local applied = tonumber(duration)
+        if not applied or applied <= 0 then applied = Config.ForceDuration end
+        Logs.send('force', 'Crutch Forced (export)', nil, {
+            Logs.field('Target', Logs.playerBlock(target), true),
+            Logs.field('Duration', Util.formatSeconds(applied), true),
+            Logs.field('Source', tostring(label or 'EMS'), true),
+        })
+    end
+    return ok
+end)
 exports('ClearForce', clearForce)
-exports('RemoveCrutch', removeCrutch)
+exports('RemoveCrutch', function(target)
+    local ok = removeCrutch(target)
+    if ok then
+        Logs.send('force', 'Crutch Removed (export)', nil, {
+            Logs.field('Target', Logs.playerBlock(target), true),
+        })
+    end
+    return ok
+end)
 exports('ListForced', function()
     local list = {}
     for src, data in pairs(forcedPlayers) do
@@ -199,6 +236,11 @@ local function emsGive(src, targetId)
     forceApply(targetId, nil, 'EMS')
     notify(src, locale('ems.gave', targetId), 'success')
     notify(targetId, locale('ems.prescribed'), 'inform')
+    Logs.send('ems_give', 'EMS Prescribed a Crutch', nil, {
+        Logs.field('EMS', Logs.playerBlock(src), true),
+        Logs.field('Patient', Logs.playerBlock(targetId), true),
+        Logs.field('Force duration', Util.formatSeconds(Config.ForceDuration), true),
+    })
 end
 
 local function emsRemove(src, targetId)
@@ -224,6 +266,10 @@ local function emsRemove(src, targetId)
     if removeCrutch(targetId) then
         notify(src, locale('ems.removed_self'), 'success')
         notify(targetId, locale('ems.removed_target'), 'inform')
+        Logs.send('ems_remove', 'EMS Removed a Crutch', nil, {
+            Logs.field('EMS', Logs.playerBlock(src), true),
+            Logs.field('Patient', Logs.playerBlock(targetId), true),
+        })
     end
 end
 
@@ -272,6 +318,11 @@ RegisterNetEvent('nex_crutchsystem:server:selfRemoveInternal', function(claimsEx
         return
     end
     if hasInternal then removeCrutch(src) end
+    Logs.send('npc_removal', 'Crutch Removed at Hospital NPC', nil, {
+        Logs.field('Patient', Logs.playerBlock(src), true),
+        Logs.field('Paid', Config.ChargeMoney and ('$' .. tostring(Config.RemovalPrice)) or 'Free', true),
+        Logs.field('Crutch', hasInternal and 'nex_crutchsystem' or 'Third-party only', true),
+    })
 end)
 
 AddEventHandler('playerDropped', function()

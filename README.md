@@ -15,6 +15,7 @@ A framework-agnostic crutch system for FiveM. Players can equip an inventory cru
 - **React + Tailwind NUI** (prebuilt, ships in `web/dist/`) — medic dialog, EMS menu, patient HUD, admin panel; all monochrome, no backdrop blur, fade transitions
 - **Admin tooling** — `/addcrutch`, `/removecrutch`, `/crutchadmin` (all command names configurable)
 - **Rate-limited & server-validated** — every player-triggered event is throttled and re-checked server-side (crutch state, money, medic proximity, EMS distance, EMS job)
+- **Discord logging** — per-event webhooks (EMS give/remove, hospital NPC removals, export calls, admin actions, broken items) configured in `sv_config.lua`, a server-only file that is never streamed to clients
 
 ---
 
@@ -109,6 +110,23 @@ Config.UI = {
     HUDPosition = 'bottom-left', -- top, right, bottom, left, or any corner
 }
 ```
+
+---
+
+## Discord logging
+
+Webhooks live in [`sv_config.lua`](sv_config.lua) — a **server-only** script, so URLs are never sent to clients (never put webhooks in `config.lua`, it's shared). Set `ServerConfig.Logs.Enabled = true` and fill in URLs:
+
+| Event key | Fires when |
+|---|---|
+| `ems_give` | EMS prescribes a crutch to a patient |
+| `ems_remove` | EMS removes a patient's crutch |
+| `npc_removal` | a player removes their crutch at the hospital NPC (includes price + whether it was a nex or third-party crutch) |
+| `force` | another resource calls the `ForceCrutch` / `RemoveCrutch` exports (ambulance job integrations) |
+| `admin` | `/addcrutch`, `/removecrutch`, or an admin panel removal (includes the admin's identity) |
+| `item_broken` | a crutch item is consumed after its configured number of uses |
+
+Every event falls back to the `default` webhook when it has no URL of its own; set an event to `false` to silence it entirely. Entries include the players' names, server IDs, and (optionally) license/discord identifiers.
 
 ---
 

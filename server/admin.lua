@@ -37,9 +37,13 @@ if removeCmd then
             notify(source, 'Player is not online.', 'error')
             return
         end
-        exports[GetCurrentResourceName()]:RemoveCrutch(targetId)
+        CrutchCore.removeCrutch(targetId)
         notify(source, ('Removed crutch from ID %s.'):format(targetId), 'success')
         notify(targetId, locale('ems.admin_removed'), 'inform')
+        Logs.send('admin', 'Admin Removed a Crutch', ('via /%s'):format(removeCmd), {
+            Logs.field('Admin', Logs.playerBlock(source), true),
+            Logs.field('Target', Logs.playerBlock(targetId), true),
+        })
     end)
 end
 
@@ -64,7 +68,7 @@ if addCmd then
         end
 
         local duration = tonumber(args.duration)
-        local ok = exports[GetCurrentResourceName()]:ForceCrutch(targetId, duration, 'admin')
+        local ok = CrutchCore.forceApply(targetId, duration, 'admin')
         if not ok then
             notify(source, 'Could not force a crutch on that player.', 'error')
             return
@@ -73,6 +77,11 @@ if addCmd then
         local applied = duration and duration > 0 and duration or Config.ForceDuration
         notify(source, ('Forced a crutch on ID %s for %ss.'):format(targetId, applied), 'success')
         notify(targetId, 'An admin gave you a crutch.', 'inform')
+        Logs.send('admin', 'Admin Forced a Crutch', ('via /%s'):format(addCmd), {
+            Logs.field('Admin', Logs.playerBlock(source), true),
+            Logs.field('Target', Logs.playerBlock(targetId), true),
+            Logs.field('Duration', Util.formatSeconds(applied), true),
+        })
     end)
 end
 
@@ -97,7 +106,11 @@ RegisterNetEvent('nex_crutchsystem:admin:remove', function(targetId)
         notify(src, 'Player is not online.', 'error')
         return
     end
-    exports[GetCurrentResourceName()]:RemoveCrutch(targetId)
+    CrutchCore.removeCrutch(targetId)
     notify(src, ('Removed crutch from ID %s.'):format(targetId), 'success')
     notify(targetId, locale('ems.admin_removed'), 'inform')
+    Logs.send('admin', 'Admin Removed a Crutch', 'via admin panel', {
+        Logs.field('Admin', Logs.playerBlock(src), true),
+        Logs.field('Target', Logs.playerBlock(targetId), true),
+    })
 end)
