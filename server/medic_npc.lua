@@ -23,20 +23,28 @@ local function playerNearMedic(src)
     return exports[SELF]:PlayerNearMedic(src) == true
 end
 
-lib.callback.register('nex_crutchsystem:canAfford', function(source, price)
+-- The server can't query third-party crutch state (wasabi_crutch only exposes
+-- a client-side IsCrutchActive), so the client sends a claim. Only honor it
+-- when a detectable external crutch resource is actually running — worst case
+-- a spoofed claim charges the spoofer for a removal they didn't need.
+local function externalClaimValid(claimsExternal)
+    return claimsExternal == true and Util.externalCrutchDetectable()
+end
+
+lib.callback.register('nex_crutchsystem:canAfford', function(source, price, claimsExternal)
     if rateLimit(source, 'canAfford', 250) then return false end
     if type(price) ~= 'number' or price <= 0 then return true end
     if price ~= Config.RemovalPrice then return false end
-    if not playerHasCrutch(source) then return false end
+    if not playerHasCrutch(source) and not externalClaimValid(claimsExternal) then return false end
     if not playerNearMedic(source) then return false end
     return Bridge.GetMoney(source, Config.MoneyAccount) >= price
 end)
 
-lib.callback.register('nex_crutchsystem:chargeMoney', function(source, price)
+lib.callback.register('nex_crutchsystem:chargeMoney', function(source, price, claimsExternal)
     if rateLimit(source, 'chargeMoney', 1000) then return false end
     if type(price) ~= 'number' or price <= 0 then return true end
     if price ~= Config.RemovalPrice then return false end
-    if not playerHasCrutch(source) then return false end
+    if not playerHasCrutch(source) and not externalClaimValid(claimsExternal) then return false end
     if not playerNearMedic(source) then return false end
     return Bridge.RemoveMoney(source, price, Config.MoneyAccount)
 end)

@@ -130,6 +130,7 @@ RegisterNUICallback('ems:remove', function(_, cb)
     send('hide', {})
     if emsTargetId then
         TriggerServerEvent('nex_crutchsystem:server:requestRemove', emsTargetId)
+        FireLegacyCrutchRemoval(emsTargetId)
     end
     emsTargetId = nil
     playSound('confirm')

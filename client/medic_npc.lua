@@ -31,8 +31,9 @@ local function StopNpcAnimation(npc)
     if npc and DoesEntityExist(npc) then ClearPedTasks(npc) end
 end
 
--- Fire legacy crutch resources' removal hooks (wasabi_crutch, ak47_crutch...).
-local function FireLegacyHooks(playerId)
+-- Fire third-party crutch resources' removal hooks (wasabi_crutch, ak47_crutch...).
+-- Global on purpose: nui.lua / ems_target.lua reuse it for the EMS remove flow.
+function FireLegacyCrutchRemoval(playerId)
     for _, entry in ipairs(Config.CrutchResources or {}) do
         if GetResourceState(entry.resource) == 'started' then
             if entry.export then
@@ -42,6 +43,29 @@ local function FireLegacyHooks(playerId)
             end
         end
     end
+end
+
+-- True while the local player wears a crutch from a third-party resource that
+-- exposes an is-active check (e.g. wasabi_crutch's IsCrutchActive). Cached
+-- briefly — ox_target canInteract / the textUI loop poll this every frame.
+local extActive, extCheckedAt = false, 0
+local function HasExternalCrutch()
+    local now = GetGameTimer()
+    if (now - extCheckedAt) < 500 then return extActive end
+    extCheckedAt = now
+    extActive = false
+    for _, entry in ipairs(Config.CrutchResources or {}) do
+        if entry.isActiveExport and GetResourceState(entry.resource) == 'started' then
+            local ok, active = pcall(function()
+                return exports[entry.resource][entry.isActiveExport](nil)
+            end)
+            if ok and active == true then
+                extActive = true
+                break
+            end
+        end
+    end
+    return extActive
 end
 
 -- ----------------------------------------------------------------------------
@@ -56,13 +80,14 @@ function MedicFlow.start(npc)
     if not npc or not DoesEntityExist(npc) then
         return { ok = false, error = 'No medic nearby.' }
     end
-    if not (CrutchState and CrutchState.isUsing and CrutchState.isUsing()) then
+    local usingInternal = CrutchState and CrutchState.isUsing and CrutchState.isUsing()
+    if not usingInternal and not HasExternalCrutch() then
         return { ok = false, error = 'You are not using a crutch.' }
     end
 
     local price = (Config.ChargeMoney and Config.RemovalPrice) or 0
     if price > 0 then
-        local canAfford = lib.callback.await('nex_crutchsystem:canAfford', false, price)
+        local canAfford = lib.callback.await('nex_crutchsystem:canAfford', false, price, HasExternalCrutch())
         if not canAfford then
             return { ok = false, error = string.format(Config.Notifications.notEnoughMoney, price) }
         end
@@ -73,10 +98,11 @@ function MedicFlow.start(npc)
 end
 
 function MedicFlow.complete(npc)
-    local price = (Config.ChargeMoney and Config.RemovalPrice) or 0
+    local price       = (Config.ChargeMoney and Config.RemovalPrice) or 0
+    local hasExternal = HasExternalCrutch()
 
     if price > 0 then
-        local charged = lib.callback.await('nex_crutchsystem:chargeMoney', false, price)
+        local charged = lib.callback.await('nex_crutchsystem:chargeMoney', false, price, hasExternal)
         if not charged then
             StopNpcAnimation(npc)
             return { ok = false, error = string.format(Config.Notifications.notEnoughMoney, price) }
@@ -86,8 +112,8 @@ function MedicFlow.complete(npc)
     StopNpcAnimation(npc)
 
     local playerId = GetPlayerServerId(PlayerId())
-    TriggerServerEvent('nex_crutchsystem:server:selfRemoveInternal')
-    FireLegacyHooks(playerId)
+    TriggerServerEvent('nex_crutchsystem:server:selfRemoveInternal', hasExternal)
+    FireLegacyCrutchRemoval(playerId)
 
     Bridge.Notify(
         Config.Notifications.success .. (price > 0 and (' (-$' .. price .. ')') or ''),
@@ -141,7 +167,8 @@ end
 -- Interaction mode dispatch
 -- ----------------------------------------------------------------------------
 local function isCrutchedLocal()
-    return CrutchState and CrutchState.isUsing and CrutchState.isUsing()
+    if CrutchState and CrutchState.isUsing and CrutchState.isUsing() then return true end
+    return HasExternalCrutch()
 end
 
 local function attachTarget(index, npc)

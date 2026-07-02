@@ -41,7 +41,10 @@ CreateThread(function()
                             { title = 'Give Crutch', icon = 'hand-holding-medical',
                               onSelect = function() TriggerServerEvent('nex_crutchsystem:server:requestGive', serverId) end },
                             { title = 'Remove Crutch', icon = 'person-cane',
-                              onSelect = function() TriggerServerEvent('nex_crutchsystem:server:requestRemove', serverId) end },
+                              onSelect = function()
+                                  TriggerServerEvent('nex_crutchsystem:server:requestRemove', serverId)
+                                  FireLegacyCrutchRemoval(serverId)
+                              end },
                         },
                     })
                     lib.showContext('nex_crutchsystem_emsmenu_fallback')

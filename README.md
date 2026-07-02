@@ -168,26 +168,32 @@ Prefer exports over events when calling from another resource — exports also u
 ```
 player walks into MedicLocation radius
   → NPC spawns + blip shows
-  → ox_target or textUI prompt appears (gated by local "have crutch" check)
+  → ox_target or textUI prompt appears (gated by "have crutch" check:
+    nex crutch OR a detectable third-party one, e.g. wasabi_crutch IsCrutchActive)
   → click / press E
     → React medic dialog opens (or ox_lib progressBar if UI disabled)
     → "Pay $X" / "Remove Crutch"
-      → server `canAfford`        validates: price + has-crutch + near-medic + has-money
+      → server `canAfford`        validates: price + has-crutch* + near-medic + has-money
       → NPC plays the animation
       → React drives the visible progress bar (RAF) for Config.Animation.duration
       → server `chargeMoney`      validates again + charges
-      → server `selfRemoveInternal` clears the crutch
-      → legacy hooks fire (wasabi_crutch, ak47_crutch — if running)
+      → server `selfRemoveInternal` clears the internal crutch (if any)
+      → third-party hooks fire (wasabi_crutch, ak47_crutch — if running)
 ```
 
-Every server callback is rate-limited and re-checks the player's state. Spoofing the NUI events on the client can't bypass any of the gates.
+\* has-crutch = the server's own tracked state, OR a client claim of an external
+crutch that is only honored when a `Config.CrutchResources` entry with an
+`isActiveExport` is actually running on the server.
+
+Every server callback is rate-limited and re-checks the player's state. Spoofing the NUI events on the client can't bypass any of the gates — the worst a spoofed external-crutch claim can do is charge the spoofer for a removal they didn't need.
 
 ---
 
 ## Compatibility notes
 
 - **Any ambulance resource** — the bridge only reads `playerData.job.name`, so as long as your ambulance job sets a name listed in `Config.AllowedJobs`, EMS interactions work. No hardcoding to a specific ambulance script.
-- **Legacy crutch resources** — the hospital NPC also fires removal hooks for `wasabi_crutch`, `ak47_crutch`, and `ak47_qb_crutch` (see `Config.CrutchResources`). Lets you run this alongside another crutch script during a migration. Empty the table if you don't want this.
+- **Third-party crutch resources** — the hospital NPC and the EMS "Remove Crutch" option also fire removal hooks for `wasabi_crutch`, `ak47_crutch`, and `ak47_qb_crutch` (see `Config.CrutchResources`). Lets you run this alongside another crutch script during a migration. Empty the table if you don't want this.
+- **wasabi_crutch** — full interop: because wasabi exposes an `IsCrutchActive` client export (declared via `isActiveExport` in `Config.CrutchResources`), the hospital NPC option appears — and removal works, including payment — even for a player who *only* has a wasabi crutch, not a nex one. Other crutch resources can plug into the same flow by adding their own `isActiveExport`; entries without one are still cleared on removal, they just can't make the NPC option appear on their own.
 - **Inventory** — ox_inventory is preferred (cleanest integration). For QB / ESX inventories use the `CreateUseableItem` / `RegisterUsableItem` snippets in `install/items.lua`.
 
 ---

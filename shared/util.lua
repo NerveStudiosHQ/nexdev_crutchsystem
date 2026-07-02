@@ -16,3 +16,16 @@ function Util.formatSeconds(s)
     local r = s % 60
     return string.format('%d:%02d', m, r)
 end
+
+-- True when at least one Config.CrutchResources entry that declares an
+-- isActiveExport is running. The server uses this to sanity-check a client's
+-- "I have an external crutch" claim — the claim can only be honored on servers
+-- that actually run a detectable third-party crutch resource.
+function Util.externalCrutchDetectable()
+    for _, entry in ipairs(Config.CrutchResources or {}) do
+        if entry.isActiveExport and GetResourceState(entry.resource) == 'started' then
+            return true
+        end
+    end
+    return false
+end

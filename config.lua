@@ -82,13 +82,18 @@ Config.Animation = {
     duration = 3000,
 }
 
--- Legacy crutch resources also cleared on successful NPC removal.
--- Each entry must have a `resource` plus EITHER:
+-- Third-party crutch resources also cleared on successful removal (hospital
+-- NPC and EMS "Remove Crutch"). Each entry must have a `resource` plus EITHER:
 --   event  = 'srv-event'    -> TriggerServerEvent(event, serverId)
 --   export = 'ExportName'   -> exports[resource]:Export(... , serverId) on the client
+-- Optional:
+--   isActiveExport = 'Name' -> client export returning true while the LOCAL
+--     player wears that resource's crutch (wasabi_crutch: IsCrutchActive).
+--     When set, the hospital NPC offers removal to players who only have that
+--     external crutch — not just the nex_crutchsystem one.
 -- The internal nex_crutchsystem crutch is ALWAYS removed regardless of this list.
 Config.CrutchResources = {
-    { resource = 'wasabi_crutch',  export = 'RemoveCrutch' },
+    { resource = 'wasabi_crutch',  export = 'RemoveCrutch', isActiveExport = 'IsCrutchActive' },
     { resource = 'ak47_crutch',    event  = 'ak47_crutch:remove' },
     { resource = 'ak47_qb_crutch', event  = 'ak47_qb_crutch:remove' },
 }

@@ -255,10 +255,15 @@ end
 exports('PlayerHasCrutch', function(src) return hasCrutchOn(tonumber(src) or 0) end)
 exports('PlayerNearMedic', function(src) return nearAnyMedicLocation(tonumber(src) or 0) end)
 
-RegisterNetEvent('nex_crutchsystem:server:selfRemoveInternal', function()
+RegisterNetEvent('nex_crutchsystem:server:selfRemoveInternal', function(claimsExternal)
     local src = source
     if rateLimited(src, 'selfRemove', 1000) then return end
-    if not hasCrutchOn(src) then
+    local hasInternal = hasCrutchOn(src)
+    -- A wasabi/third-party-only patient has nothing internal to remove; the
+    -- claim (validated against running resources) suppresses the error so the
+    -- external removal hooks can do their job without a bogus notification.
+    local hasExternal = (claimsExternal == true) and Util.externalCrutchDetectable()
+    if not hasInternal and not hasExternal then
         notify(src, "You don't have a crutch to remove.", 'error')
         return
     end
@@ -266,7 +271,7 @@ RegisterNetEvent('nex_crutchsystem:server:selfRemoveInternal', function()
         notify(src, 'You must be at a medical center to remove a crutch.', 'error')
         return
     end
-    removeCrutch(src)
+    if hasInternal then removeCrutch(src) end
 end)
 
 AddEventHandler('playerDropped', function()
