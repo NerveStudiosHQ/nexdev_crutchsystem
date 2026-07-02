@@ -15,6 +15,17 @@ project adheres to [Semantic Versioning](https://semver.org/).
 > subheadings — the Discord announcement (`build-discord-payload.mjs`) renders
 > those sections. Bullets written without a subheading are shown under Notes.
 
+## v1.0.5
+
+### Added
+- Discord logging: EMS give/remove, hospital NPC removals, `ForceCrutch` /
+  `RemoveCrutch` export calls, admin actions, and broken crutch items can each
+  post to their own webhook (with a `default` fallback), including player
+  identifiers, per-event embed colors, and a configurable bot name/avatar.
+- New `sv_config.lua` — a server-only config file for webhook URLs and
+  future secrets. It is never streamed to clients and is escrow-ignored so
+  it stays editable.
+
 ## v1.0.4
 
 ### Added
