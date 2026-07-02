@@ -15,6 +15,24 @@ project adheres to [Semantic Versioning](https://semver.org/).
 > subheadings — the Discord announcement (`build-discord-payload.mjs`) renders
 > those sections. Bullets written without a subheading are shown under Notes.
 
+## v1.0.3
+
+### Added
+- Full `wasabi_crutch` interop at the hospital NPC: players wearing **only** a
+  wasabi crutch now see the "Remove Crutch" option, pass the server-side
+  money/location gates, and get their crutch removed (uses wasabi's
+  `IsCrutchActive` + `RemoveCrutch` exports).
+- `isActiveExport` field on `Config.CrutchResources` entries — any third-party
+  crutch resource with an is-active client export can plug into the same flow.
+- EMS "Remove Crutch" (NUI menu and ox_lib fallback) now also fires the
+  third-party removal hooks (`wasabi_crutch`, `ak47_crutch`, `ak47_qb_crutch`)
+  on the target.
+
+### Fixed
+- The hospital medic NPC could not remove a wasabi crutch: the interaction and
+  all server gates were tied to nex's own crutch state, so the compatibility
+  hooks in `Config.CrutchResources` were unreachable for wasabi-only patients.
+
 ## v1.0.2
 
 ### Added
