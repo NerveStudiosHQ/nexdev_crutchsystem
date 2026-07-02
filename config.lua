@@ -25,6 +25,18 @@ Config.pickupAnim = {
     name = 'pickup_low',
 }
 
+-- ============================================================================
+-- Restrictions while crutched
+-- ============================================================================
+-- Block ALL fighting while a crutch is equipped: punching/melee, aiming and
+-- shooting are disabled and any drawn weapon is instantly holstered. Because
+-- combat can't start, the crutch no longer drops when the player tries to
+-- punch — it stays attached until removed (EMS/admin or the hospital NPC).
+Config.BlockCombat = false
+
+-- Block sprinting while crutched (the crutch clipset already limits speed).
+Config.BlockSprint = false
+
 -- Auto-force settings (used by an ambulancejob after check-in / respawn).
 -- During ForceDuration the player cannot manually unequip the crutch.
 -- Set ForceDuration to 0 to allow immediate manual unequip.

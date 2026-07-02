@@ -8,6 +8,7 @@
     "info.pickup": "Press ~INPUT_PICKUP~ to pick up your crutch!",
     "info.forced": "Your crutch was prescribed by EMS - you can't put it down yet.",
     "info.uses_left": "You can use this crutch %s more time(s).",
+    "info.combat_blocked": "You can't fight while using a crutch!",
     "info.broken": "Your crutch broke and has been removed.",
 
     "ems.not_ems": "Only EMS can do that.",

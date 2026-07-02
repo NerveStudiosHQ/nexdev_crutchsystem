@@ -44,7 +44,14 @@ end
 
 local function canPlayerEquipCrutch()
     local ped = PlayerPedId()
-    if IsPedArmed(ped, 7) then            return false, locale('info.weapon')  end
+    if IsPedArmed(ped, 7) then
+        -- With BlockCombat the weapon is going away anyway — holster and equip.
+        if Config.BlockCombat then
+            SetCurrentPedWeapon(ped, joaat('WEAPON_UNARMED'), true)
+        else
+            return false, locale('info.weapon')
+        end
+    end
     if IsPedInAnyVehicle(ped, false) then return false, locale('info.vehicle') end
     if IsEntityDead(ped) then             return false, locale('info.dead')    end
     if IsPedInMeleeCombat(ped) then       return false, locale('info.combat')  end
@@ -112,7 +119,7 @@ local function startCrutchThread()
 
             local ped = PlayerPedId()
 
-            if IsPedInAnyVehicle(ped, true) or IsPedArmed(ped, 7) then
+            if IsPedInAnyVehicle(ped, true) or (IsPedArmed(ped, 7) and not Config.BlockCombat) then
                 if not isCrutchHidden then
                     isCrutchHidden = true
                     safeDeleteCrutch()
@@ -167,7 +174,7 @@ local function startCrutchThread()
                 end
             elseif IsPedRagdoll(ped) or IsEntityDead(ped) then
                 DetachEntity(crutchObject, true, true)
-            elseif IsPedInMeleeCombat(ped) then
+            elseif IsPedInMeleeCombat(ped) and not Config.BlockCombat then
                 Wait(400)
                 DetachEntity(crutchObject, true, true)
             elseif IsPedFalling(ped) then
@@ -206,6 +213,46 @@ local function startClipsetEnforcer()
     end)
 end
 
+-- Frame-level lockout while crutched. Config.BlockCombat holsters weapons and
+-- disables every attack/aim control so the crutch can never be dropped by
+-- fighting; Config.BlockSprint kills the sprint key. Controls must be
+-- re-disabled every frame, hence Wait(0).
+local lastBlockNotify = 0
+local function startRestrictionThread()
+    if not (Config.BlockCombat or Config.BlockSprint) then return end
+    CreateThread(function()
+        local playerId = PlayerId()
+        while isUsingCrutch do
+            local ped = PlayerPedId()
+            if Config.BlockCombat then
+                if IsPedArmed(ped, 7) then
+                    SetCurrentPedWeapon(ped, joaat('WEAPON_UNARMED'), true)
+                    local now = GetGameTimer()
+                    if (now - lastBlockNotify) > 5000 then
+                        lastBlockNotify = now
+                        notify(locale('info.combat_blocked'), 'error')
+                    end
+                end
+                DisablePlayerFiring(playerId, true)
+                DisableControlAction(0, 24, true)  -- INPUT_ATTACK
+                DisableControlAction(0, 25, true)  -- INPUT_AIM
+                DisableControlAction(0, 37, true)  -- INPUT_SELECT_WEAPON (weapon wheel)
+                DisableControlAction(0, 140, true) -- INPUT_MELEE_ATTACK_LIGHT
+                DisableControlAction(0, 141, true) -- INPUT_MELEE_ATTACK_HEAVY
+                DisableControlAction(0, 142, true) -- INPUT_MELEE_ATTACK_ALTERNATE
+                DisableControlAction(0, 143, true) -- INPUT_MELEE_BLOCK
+                DisableControlAction(0, 257, true) -- INPUT_ATTACK2
+                DisableControlAction(0, 263, true) -- INPUT_MELEE_ATTACK1
+                DisableControlAction(0, 264, true) -- INPUT_MELEE_ATTACK2
+            end
+            if Config.BlockSprint then
+                DisableControlAction(0, 21, true)  -- INPUT_SPRINT
+            end
+            Wait(0)
+        end
+    end)
+end
+
 local function startHUDTicker()
     CreateThread(function()
         while isUsingCrutch do
@@ -234,6 +281,7 @@ local function equipCrutch()
     startCrutchThread()
     startClipsetEnforcer()
     startHUDTicker()
+    startRestrictionThread()
     return true
 end
 
@@ -241,6 +289,11 @@ local function equipCrutchWhenReady(timeoutMs)
     local deadline = GetGameTimer() + (timeoutMs or 120000)
     while GetGameTimer() < deadline do
         local ped = PlayerPedId()
+        -- Don't let a drawn weapon stall a forced equip when combat is blocked
+        -- anyway — holster it and proceed.
+        if Config.BlockCombat and IsPedArmed(ped, 7) then
+            SetCurrentPedWeapon(ped, joaat('WEAPON_UNARMED'), true)
+        end
         if not IsEntityDead(ped) and not IsPedRagdoll(ped) and not IsPedFalling(ped) and not IsPedInAnyVehicle(ped, false) and not IsPedArmed(ped, 7) then
             Wait(1500)
             local ped2 = PlayerPedId()

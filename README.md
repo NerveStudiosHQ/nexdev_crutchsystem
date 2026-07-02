@@ -7,6 +7,7 @@ A framework-agnostic crutch system for FiveM. Players can equip an inventory cru
 ## Features
 
 - **Usable inventory item** — toggle the crutch on/off; configurable use count before the item breaks
+- **Combat / sprint lockout (optional)** — `Config.BlockCombat` disables punching, melee, aiming and shooting while crutched (drawn weapons are instantly holstered, so the crutch never drops); `Config.BlockSprint` disables sprinting
 - **EMS prescribe / remove** — third-eye option on any player; takes a crutch from EMS inventory and force-equips the patient for a configurable duration
 - **Auto-force support** — exposed `ForceCrutch` export so an ambulance job can apply a crutch after check-in / respawn
 - **Hospital medic NPC** — spawns at configured medical centers; removes the crutch in exchange for money; auto-validated server-side
@@ -73,6 +74,11 @@ Config.AllowedJobs = {
 
 -- Auto-force duration when EMS gives a crutch (seconds; 0 = no force lock)
 Config.ForceDuration = 10 * 60
+
+-- Fully block fighting while crutched (weapons auto-holster, crutch never
+-- drops from combat) and/or block sprinting. Both default to false.
+Config.BlockCombat = false
+Config.BlockSprint = false
 
 -- Hospital NPC removal pricing
 Config.ChargeMoney  = true
