@@ -3,7 +3,7 @@ game 'gta5'
 lua54 'yes'
 
 name 'nex_crutchsystem'
-author 'NEX Development | Donk'
+author 'NEX.dev (donk & wreckz)'
 description 'Crutch system — usable item, EMS prescribe/remove, hospital NPC remover, framework-agnostic, React/Tailwind NUI'
 version '1.0.5'
 
