@@ -15,7 +15,7 @@ A framework-agnostic crutch system for FiveM. Players can equip an inventory cru
 - **React + Tailwind NUI** (prebuilt, ships in `web/dist/`) — medic dialog, EMS menu, patient HUD, admin panel; all monochrome, no backdrop blur, fade transitions
 - **Admin tooling** — `/addcrutch`, `/removecrutch`, `/crutchadmin` (all command names configurable)
 - **Rate-limited & server-validated** — every player-triggered event is throttled and re-checked server-side (crutch state, money, medic proximity, EMS distance, EMS job)
-- **Discord logging** — per-event webhooks (EMS give/remove, hospital NPC removals, export calls, admin actions, broken items) configured in `sv_config.lua`, a server-only file that is never streamed to clients
+- **Discord logging** — per-event webhooks (EMS give/remove, hospital NPC removals, export calls, admin actions, broken items) configured purely via server convars, so URLs never touch a config file or reach clients
 
 ---
 
@@ -115,7 +115,17 @@ Config.UI = {
 
 ## Discord logging
 
-Webhooks live in [`sv_config.lua`](sv_config.lua) — a **server-only** script, so URLs are never sent to clients (never put webhooks in `config.lua`, it's shared). Set `ServerConfig.Logs.Enabled = true` and fill in URLs:
+Webhook URLs are **convars only** — they are never read from any config file. Add them to `server.cfg` with `set` (never `setr`, which would replicate the URL to every client):
+
+```cfg
+set nexdev_crutchsystem:webhook:default "https://discord.com/api/webhooks/…"
+
+# optional per-event overrides — each falls back to `default` when unset
+set nexdev_crutchsystem:webhook:admin "https://discord.com/api/webhooks/…"
+set nexdev_crutchsystem:webhook:item_broken "off"   # silence one event
+```
+
+Logging is active for any event that resolves to a URL; with no convars set, nothing is ever sent. Embed appearance (bot name, avatar, per-event colors, identifier lines) stays in [`sv_config.lua`](sv_config.lua).
 
 | Event key | Fires when |
 |---|---|
@@ -126,7 +136,7 @@ Webhooks live in [`sv_config.lua`](sv_config.lua) — a **server-only** script, 
 | `admin` | `/addcrutch`, `/removecrutch`, or an admin panel removal (includes the admin's identity) |
 | `item_broken` | a crutch item is consumed after its configured number of uses |
 
-Every event falls back to the `default` webhook when it has no URL of its own; set an event to `false` to silence it entirely. Entries include the players' names, server IDs, and (optionally) license/discord identifiers.
+Every event falls back to the `default` webhook when it has no convar of its own; set an event's convar to `"off"` to silence it entirely. Entries include the players' names, server IDs, and (optionally) license/discord identifiers.
 
 ---
 

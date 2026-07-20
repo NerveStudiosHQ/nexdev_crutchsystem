@@ -1,20 +1,35 @@
 -- ============================================================================
--- Discord webhook logging. URLs live in sv_config.lua (server-only, never
--- streamed to clients). Every send is fire-and-forget; when logging is
--- disabled Logs.send returns before building anything.
+-- Discord webhook logging. Webhook URLs are read EXCLUSIVELY from convars —
+-- no URL ever lives in a config file. In server.cfg (use `set`, never `setr`,
+-- so the URLs stay server-side and are never replicated to clients):
+--
+--   set nexdev_crutchsystem:webhook:default "https://discord.com/api/webhooks/…"
+--   set nexdev_crutchsystem:webhook:ems_give "https://…"  -- per-event override
+--   set nexdev_crutchsystem:webhook:admin "off"           -- silence one event
+--
+-- Events: ems_give, ems_remove, npc_removal, force, admin, item_broken.
+-- Any event without its own convar falls back to `default`; with no convars
+-- set, logging is off and Logs.send returns before building anything.
+-- Appearance (bot name, avatar, colors, identifiers) stays in sv_config.lua.
 -- ============================================================================
 
 Logs = Logs or {}
 
-local cfg = ServerConfig and ServerConfig.Logs
+local cfg = (ServerConfig and ServerConfig.Logs) or {}
+
+local CONVAR_PREFIX = 'nexdev_crutchsystem:webhook:'
+
+local function convarUrl(name)
+    local v = GetConvar(CONVAR_PREFIX .. name, '')
+    if v == '' then return nil end
+    return v
+end
 
 local function webhookFor(event)
-    if not (cfg and cfg.Enabled) then return nil end
-    local hooks = cfg.Webhooks or {}
-    local url = hooks[event]
-    if url == false then return nil end -- explicitly silenced event
-    if type(url) ~= 'string' or url == '' then url = hooks.default end
-    if type(url) ~= 'string' or url == '' then return nil end
+    local url = convarUrl(event)
+    if url == 'off' then return nil end -- explicitly silenced event
+    if not url then url = convarUrl('default') end
+    if not url or url == 'off' or not url:find('^https://') then return nil end
     return url
 end
 
@@ -61,7 +76,7 @@ function Logs.send(event, title, description, fields)
 
     PerformHttpRequest(url, function(status)
         if status ~= 200 and status ~= 204 then
-            print(('^3[nexdev_crutchsystem]^7 Discord log `%s` failed (HTTP %s) — check the webhook URL in sv_config.lua'):format(event, tostring(status)))
+            print(('^3[nexdev_crutchsystem]^7 Discord log `%s` failed (HTTP %s) — check the `%s*` convars in server.cfg'):format(event, tostring(status), CONVAR_PREFIX))
         end
     end, 'POST', json.encode(payload), { ['Content-Type'] = 'application/json' })
 end
