@@ -74,7 +74,7 @@ export default function AdminPanel({ title, players, setPlayers }: Props) {
     >
       {/* Count summary */}
       <div className="flex items-center justify-between mb-3 px-1">
-        <h2 className="text-[12px] font-semibold uppercase tracking-wider text-[#909296] flex items-center gap-2">
+        <h2 className="text-[15px] font-semibold text-zinc-300 flex items-center gap-2">
           <FiUsers className="w-3.5 h-3.5" />
           Forced Players
         </h2>
