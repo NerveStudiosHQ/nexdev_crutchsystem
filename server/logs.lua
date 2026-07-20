@@ -10,7 +10,7 @@
 -- Events: ems_give, ems_remove, npc_removal, force, admin, item_broken.
 -- Any event without its own convar falls back to `default`; with no convars
 -- set, logging is off and Logs.send returns before building anything.
--- Appearance (bot name, avatar, colors, identifiers) stays in sv_config.lua.
+-- Appearance (bot name, avatar, colors, identifiers) stays in config/sv_config.lua.
 -- ============================================================================
 
 Logs = Logs or {}

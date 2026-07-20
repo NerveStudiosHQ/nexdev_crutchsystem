@@ -9,7 +9,7 @@ version '1.0.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
-    'config.lua',
+    'config/config.lua',
     'shared/util.lua',
 }
 
@@ -28,7 +28,7 @@ client_scripts {
 }
 
 server_scripts {
-    'sv_config.lua',
+    'config/sv_config.lua',
     'bridge/server.lua',
     'server/logs.lua',
     'server/crutches.lua',
@@ -44,7 +44,6 @@ dependencies {
 }
 
 escrow_ignore {
-    'config.lua',
-    'sv_config.lua',
+    'config/*.lua',
     'bridge/*.lua',
 }

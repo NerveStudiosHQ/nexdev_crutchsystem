@@ -52,7 +52,7 @@ The NUI ships **prebuilt** in `web/dist/`. You don't need Node/Bun to run the re
 
 ## Commands
 
-All names are configurable via `Config.Commands` in `config.lua`. Set any value to `false` or `''` to skip registering that command entirely.
+All names are configurable via `Config.Commands` in `config/config.lua`. Set any value to `false` or `''` to skip registering that command entirely.
 
 | Default | Restriction | Description |
 |---|---|---|
@@ -64,7 +64,7 @@ All names are configurable via `Config.Commands` in `config.lua`. Set any value 
 
 ## Configuration highlights
 
-Open [`config.lua`](config.lua) for the full annotated config. The most-asked-about settings:
+Open [`config/config.lua`](config/config.lua) for the full annotated config. The most-asked-about settings:
 
 ```lua
 -- Allowed ambulance job names (any framework — bridge just reads job.name)
@@ -125,7 +125,7 @@ set nexdev_crutchsystem:webhook:admin "https://discord.com/api/webhooks/…"
 set nexdev_crutchsystem:webhook:item_broken "off"   # silence one event
 ```
 
-Logging is active for any event that resolves to a URL; with no convars set, nothing is ever sent. Embed appearance (bot name, avatar, per-event colors, identifier lines) stays in [`sv_config.lua`](sv_config.lua).
+Logging is active for any event that resolves to a URL; with no convars set, nothing is ever sent. Embed appearance (bot name, avatar, per-event colors, identifier lines) stays in [`config/sv_config.lua`](config/sv_config.lua).
 
 | Event key | Fires when |
 |---|---|
