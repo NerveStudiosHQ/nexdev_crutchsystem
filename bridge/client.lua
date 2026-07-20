@@ -1,5 +1,5 @@
 -- ============================================================================
--- nex_crutchsystem — Client Bridge (framework-agnostic)
+-- nexdev_crutchsystem — Client Bridge (framework-agnostic)
 -- ============================================================================
 -- Detects ESX / QBCore / QBX / ND / fallback and exposes:
 --

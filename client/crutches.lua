@@ -1,5 +1,5 @@
 -- ============================================================================
--- nex_crutchsystem — Crutch prop / clipset / force state machine
+-- nexdev_crutchsystem — Crutch prop / clipset / force state machine
 -- ============================================================================
 
 CrutchState = CrutchState or {}
@@ -89,7 +89,7 @@ local function unequipCrutch()
     isForced       = false
     forceExpiresAt = 0
 
-    pcall(TriggerServerEvent, 'nex_crutchsystem:server:reportState', false)
+    pcall(TriggerServerEvent, 'nexdev_crutchsystem:server:reportState', false)
     safeDeleteCrutch()
 
     local ped = PlayerPedId()
@@ -277,7 +277,7 @@ local function equipCrutch()
     applyClipset()
     createCrutch()
     isUsingCrutch = true
-    pcall(TriggerServerEvent, 'nex_crutchsystem:server:reportState', true)
+    pcall(TriggerServerEvent, 'nexdev_crutchsystem:server:reportState', true)
     startCrutchThread()
     startClipsetEnforcer()
     startHUDTicker()
@@ -338,7 +338,7 @@ local function toggleHandler()
     end
 end
 
-RegisterNetEvent('nex_crutchsystem:client:crutch', toggleHandler)
+RegisterNetEvent('nexdev_crutchsystem:client:crutch', toggleHandler)
 
 local function forceHandler(duration)
     duration = tonumber(duration) or Config.ForceDuration
@@ -358,14 +358,14 @@ local function forceHandler(duration)
     end
 end
 
-RegisterNetEvent('nex_crutchsystem:client:forceCrutch', forceHandler)
+RegisterNetEvent('nexdev_crutchsystem:client:forceCrutch', forceHandler)
 
 local function clearForceHandler()
     isForced = false
     forceExpiresAt = 0
     forceTotalSecs = 0
 end
-RegisterNetEvent('nex_crutchsystem:client:clearForce', clearForceHandler)
+RegisterNetEvent('nexdev_crutchsystem:client:clearForce', clearForceHandler)
 
 local function forceRemoveHandler()
     isForced = false
@@ -373,7 +373,7 @@ local function forceRemoveHandler()
     forceTotalSecs = 0
     if isUsingCrutch then unequipCrutch() end
 end
-RegisterNetEvent('nex_crutchsystem:client:forceRemove', forceRemoveHandler)
+RegisterNetEvent('nexdev_crutchsystem:client:forceRemove', forceRemoveHandler)
 
 AddEventHandler('onResourceStop', function(resource)
     if resource ~= GetCurrentResourceName() then return end

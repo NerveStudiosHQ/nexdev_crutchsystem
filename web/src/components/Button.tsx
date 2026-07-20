@@ -11,13 +11,13 @@ type Props = Omit<HTMLMotionProps<'button'>, 'onClick' | 'children'> & {
   children?: ReactNode;
 };
 
-// Maps each variant to its nex component class. The whole set re-themes from the
-// single --nex-accent-rgb var, so a primary button is white-on-black by default.
+// Maps each variant to its ox component class. The whole set re-themes from the
+// single --ox-accent-rgb var, so a primary button is white-on-black by default.
 const VARIANT_CLASS: Record<Variant, string> = {
-  primary: 'nex-btn-primary',
-  ghost:   'nex-btn',
-  danger:  'nex-btn-danger',
-  subtle:  'nex-btn-ghost',
+  primary: 'ox-btn-primary',
+  ghost:   'ox-btn',
+  danger:  'ox-btn-danger',
+  subtle:  'ox-btn-ghost',
 };
 
 export default function Button({

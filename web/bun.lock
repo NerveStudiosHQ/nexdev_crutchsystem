@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "nex_crutchsystem-ui",
+      "name": "nexdev_crutchsystem-ui",
       "dependencies": {
         "framer-motion": "^12.39.0",
         "react": "^18.3.1",

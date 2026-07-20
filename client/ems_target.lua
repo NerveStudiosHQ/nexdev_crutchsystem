@@ -11,7 +11,7 @@ CreateThread(function()
 
     exports.ox_target:addGlobalPlayer({
         {
-            name     = 'nex_crutchsystem_ems',
+            name     = 'nexdev_crutchsystem_ems',
             label    = 'Crutch System (EMS)',
             icon     = 'fa-solid fa-person-cane',
             distance = Config.GiveDistance or 5.0,
@@ -35,19 +35,19 @@ CreateThread(function()
                 else
                     -- Fallback: ox_lib menu.
                     lib.registerContext({
-                        id = 'nex_crutchsystem_emsmenu_fallback',
+                        id = 'nexdev_crutchsystem_emsmenu_fallback',
                         title = ('Crutch — ID %s'):format(serverId),
                         options = {
                             { title = 'Give Crutch', icon = 'hand-holding-medical',
-                              onSelect = function() TriggerServerEvent('nex_crutchsystem:server:requestGive', serverId) end },
+                              onSelect = function() TriggerServerEvent('nexdev_crutchsystem:server:requestGive', serverId) end },
                             { title = 'Remove Crutch', icon = 'person-cane',
                               onSelect = function()
-                                  TriggerServerEvent('nex_crutchsystem:server:requestRemove', serverId)
+                                  TriggerServerEvent('nexdev_crutchsystem:server:requestRemove', serverId)
                                   FireLegacyCrutchRemoval(serverId)
                               end },
                         },
                     })
-                    lib.showContext('nex_crutchsystem_emsmenu_fallback')
+                    lib.showContext('nexdev_crutchsystem_emsmenu_fallback')
                 end
             end,
         },
@@ -57,6 +57,6 @@ end)
 AddEventHandler('onResourceStop', function(resource)
     if resource ~= GetCurrentResourceName() then return end
     if GetResourceState('ox_target') == 'started' then
-        pcall(function() exports.ox_target:removeGlobalPlayer({ 'nex_crutchsystem_ems' }) end)
+        pcall(function() exports.ox_target:removeGlobalPlayer({ 'nexdev_crutchsystem_ems' }) end)
     end
 end)

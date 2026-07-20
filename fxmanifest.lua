@@ -2,10 +2,10 @@ fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 
-name 'nex_crutchsystem'
-author 'NEX.dev (donk & wreckz)'
+name 'nexdev_crutchsystem'
+author 'NEX.dev (donk)'
 description 'Crutch system — usable item, EMS prescribe/remove, hospital NPC remover, framework-agnostic, React/Tailwind NUI'
-version '1.0.5'
+version '1.0.0'
 
 shared_scripts {
     '@ox_lib/init.lua',

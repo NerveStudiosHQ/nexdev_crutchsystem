@@ -1,4 +1,4 @@
-# nex_crutchsystem
+# nexdev_crutchsystem
 
 A framework-agnostic crutch system for FiveM. Players can equip an inventory crutch item, EMS can prescribe / remove crutches on patients, and a hospital medic NPC can remove crutches for a price. Drop-in compatible with any ambulance job that sets a recognized job name.
 
@@ -32,19 +32,19 @@ A framework-agnostic crutch system for FiveM. Players can equip an inventory cru
 
 ## Installation
 
-1. Drop the `nex_crutchsystem/` folder into your resources tree (e.g. `resources/[assets]/[crutchsystem]/nex_crutchsystem`).
+1. Drop the `nexdev_crutchsystem/` folder into your resources tree (e.g. `resources/[assets]/[crutchsystem]/nexdev_crutchsystem`).
 2. Add to `server.cfg`:
    ```cfg
    ensure ox_lib
    ensure ox_inventory   # if you use it
    ensure ox_target      # if you want the target option
-   ensure nex_crutchsystem
+   ensure nexdev_crutchsystem
    ```
 3. Register the `crutch` item in your inventory. A ready-to-paste snippet is in [`install/items.lua`](install/items.lua) (covers ox_inventory, QBCore/Qbox, ESX).
 4. Copy `install/crutch.png` into your inventory's image folder:
    - `ox_inventory/web/images/crutch.png`
    - `qb-inventory/html/images/crutch.png`
-5. Restart the server (or `ensure nex_crutchsystem`).
+5. Restart the server (or `ensure nexdev_crutchsystem`).
 
 The NUI ships **prebuilt** in `web/dist/`. You don't need Node/Bun to run the resource. (Rebuild is only necessary if you edit `web/src/*`.)
 
@@ -58,7 +58,7 @@ All names are configurable via `Config.Commands` in `config.lua`. Set any value 
 |---|---|---|
 | `/addcrutch <id> [seconds]` | `group.admin` ACE | Force a crutch onto a player. `seconds` defaults to `Config.ForceDuration`. |
 | `/removecrutch <id>` | `group.admin` ACE | Clear a player's force lock and unequip immediately. |
-| `/crutchadmin` | open | Opens the React admin panel. The server-side `nex_crutchsystem:admin:list` callback rejects non-admins. |
+| `/crutchadmin` | open | Opens the React admin panel. The server-side `nexdev_crutchsystem:admin:list` callback rejects non-admins. |
 
 ---
 
@@ -132,7 +132,7 @@ Every event falls back to the `default` webhook when it has no URL of its own; s
 
 ## Exports
 
-All exports are server-side unless noted. Resource name is `nex_crutchsystem`.
+All exports are server-side unless noted. Resource name is `nexdev_crutchsystem`.
 
 | Export | Returns | Use case |
 |---|---|---|
@@ -145,7 +145,7 @@ All exports are server-side unless noted. Resource name is `nex_crutchsystem`.
 | `PlayerNearMedic(src)` | `boolean` | Is the player within any `Config.MedicLocations` radius. |
 | `useCrutch(source, item, slot, data)` | — | ox_inventory `server.export` target for the `crutch` item. Don't call directly. |
 
-**Client-side exports** (resource `nex_crutchsystem`):
+**Client-side exports** (resource `nexdev_crutchsystem`):
 
 | Export | Returns |
 |---|---|
@@ -157,13 +157,13 @@ All exports are server-side unless noted. Resource name is `nex_crutchsystem`.
 
 ```lua
 -- in your ambulancejob server script, after a successful revive:
-exports.nex_crutchsystem:ForceCrutch(playerId, 600, 'EMS')
+exports.nexdev_crutchsystem:ForceCrutch(playerId, 600, 'EMS')
 ```
 
 ### Example: read crutched state from another resource
 
 ```lua
-if exports.nex_crutchsystem:IsPlayerCrutched(source) then
+if exports.nexdev_crutchsystem:IsPlayerCrutched(source) then
     -- e.g. block running, disable sprint sound, etc.
 end
 ```
@@ -178,10 +178,10 @@ Only the events you'd reasonably trigger from another resource are listed.
 
 | Event | Args | Equivalent export |
 |---|---|---|
-| `nex_crutchsystem:client:crutch` | — | toggle from inventory use |
-| `nex_crutchsystem:client:forceCrutch` | `duration?` | `ForceCrutch` |
-| `nex_crutchsystem:client:clearForce` | — | `ClearForce` |
-| `nex_crutchsystem:client:forceRemove` | — | `RemoveCrutch` |
+| `nexdev_crutchsystem:client:crutch` | — | toggle from inventory use |
+| `nexdev_crutchsystem:client:forceCrutch` | `duration?` | `ForceCrutch` |
+| `nexdev_crutchsystem:client:clearForce` | — | `ClearForce` |
+| `nexdev_crutchsystem:client:forceRemove` | — | `RemoveCrutch` |
 
 Prefer exports over events when calling from another resource — exports also update the server's `equipped[]` / `forcedPlayers[]` tracking.
 

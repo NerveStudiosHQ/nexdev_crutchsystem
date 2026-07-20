@@ -1,5 +1,5 @@
 -- ============================================================================
--- nex_crutchsystem — Server Bridge (framework-agnostic)
+-- nexdev_crutchsystem — Server Bridge (framework-agnostic)
 -- ============================================================================
 -- Auto-detects qbx_core / qb-core / es_extended and exposes:
 --
@@ -34,7 +34,7 @@ local function resolveFramework()
         if ok then _core = core end
     else
         _framework = false
-        print('^3[nex_crutchsystem]^7 No supported framework detected (qbx_core / qb-core / es_extended). Bridge will run in degraded mode.')
+        print('^3[nexdev_crutchsystem]^7 No supported framework detected (qbx_core / qb-core / es_extended). Bridge will run in degraded mode.')
     end
 
     return _framework, _core
@@ -110,12 +110,12 @@ function Bridge.RemoveMoney(source, amount, account)
     if fw == 'qbx' then
         local p = exports.qbx_core:GetPlayer(source)
         if not p or (p.PlayerData.money[account] or 0) < amount then return false end
-        p.Functions.RemoveMoney(account, amount, 'nex_crutchsystem')
+        p.Functions.RemoveMoney(account, amount, 'nexdev_crutchsystem')
         return true
     elseif fw == 'qb' and core then
         local p = core.Functions.GetPlayer(source)
         if not p or (p.PlayerData.money[account] or 0) < amount then return false end
-        p.Functions.RemoveMoney(account, amount, 'nex_crutchsystem')
+        p.Functions.RemoveMoney(account, amount, 'nexdev_crutchsystem')
         return true
     elseif fw == 'esx' and core then
         local x = core.GetPlayerFromId(source)

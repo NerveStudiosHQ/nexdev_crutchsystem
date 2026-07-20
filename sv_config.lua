@@ -1,5 +1,5 @@
 -- ============================================================================
--- nex_crutchsystem — SERVER-ONLY config
+-- nexdev_crutchsystem — SERVER-ONLY config
 -- ============================================================================
 -- This file is loaded exclusively as a server_script: nothing in here is ever
 -- streamed to clients, which makes it the safe place for webhook URLs.

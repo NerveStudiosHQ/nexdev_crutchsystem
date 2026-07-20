@@ -68,7 +68,7 @@ export default function MedicDialog({ title, info }: Props) {
     <Panel
       title={title}
       icon={<FiActivity />}
-      width="w-[460px]"
+      width="w-[480px]"
       bodyClassName="space-y-4"
       subtitle={
         phase === 'working'
@@ -109,14 +109,14 @@ export default function MedicDialog({ title, info }: Props) {
       {errorMsg && (
         <motion.div
           initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
-          className="flex items-start gap-2.5 text-[13px] text-nex-danger bg-nex-danger-dim border border-nex-danger/30 px-3.5 py-2.5 rounded-nex"
+          className="flex items-start gap-2.5 text-[13px] font-medium text-red-300 border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 rounded-ox"
         >
           <FiAlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
           <span>{errorMsg}</span>
         </motion.div>
       )}
 
-      <p className="text-[11.5px] text-nex-muted leading-relaxed border-l-2 border-nex-border-bright pl-3">
+      <p className="text-[13px] text-zinc-400 leading-relaxed border-l-2 border-[#373a40] pl-3">
         You'll play a brief animation, then your crutch is removed. Cancelling
         mid-animation does not charge you.
       </p>
@@ -131,12 +131,12 @@ function PayLabel({ price }: { price: number }) {
 
 function Stat({ icon, label, value, emphasis }: { icon: React.ReactNode; label: string; value: string; emphasis?: boolean }) {
   return (
-    <motion.div variants={fadeUp} className="nex-card px-3.5 py-3 transition-colors hover:border-nex-border-light">
-      <div className="flex items-center gap-1.5 text-[11px] font-medium text-nex-muted">
-        <span className="text-nex-bright/80">{icon}</span>
+    <motion.div variants={fadeUp} className="ox-card ox-card-hover px-3.5 py-3">
+      <div className="flex items-center gap-1.5 text-[12px] font-medium text-zinc-500">
+        <span className="text-zinc-400">{icon}</span>
         {label}
       </div>
-      <div className={`mt-1.5 tabular-nums ${emphasis ? 'text-lg font-bold text-nex-bright' : 'text-[13px] font-semibold text-nex-text'}`}>
+      <div className={`mt-1.5 tabular-nums ${emphasis ? 'text-[19px] font-bold text-white' : 'text-[14px] font-semibold text-zinc-200'}`}>
         {value}
       </div>
     </motion.div>
@@ -147,18 +147,14 @@ function ProgressBar({ value }: { value: number }) {
   const pct = Math.round(value * 100);
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-[11.5px] text-nex-muted">
+      <div className="flex items-center justify-between text-[13px] text-zinc-400">
         <span>Removing crutch</span>
-        <span className="tabular-nums text-nex-subtle font-semibold">{pct}%</span>
+        <span className="tabular-nums text-white font-semibold">{pct}%</span>
       </div>
-      <div className="h-2 rounded-full overflow-hidden bg-white/[0.08] border border-nex-border">
+      <div className="h-2 rounded-full overflow-hidden bg-[#141517] border border-[#2c2e33]">
         <div
-          className="nex-sheen relative h-full rounded-full transition-[width] duration-75 ease-linear"
-          style={{
-            width: `${pct}%`,
-            background: 'linear-gradient(90deg, rgb(var(--nex-accent-rgb) / 0.85), rgb(var(--nex-accent-rgb)))',
-            boxShadow: '0 0 14px -2px rgb(var(--nex-accent-rgb) / 0.7)',
-          }}
+          className="ox-sheen h-full rounded-full bg-white transition-[width] duration-75 ease-linear"
+          style={{ width: `${pct}%` }}
         />
       </div>
     </div>

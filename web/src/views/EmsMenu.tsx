@@ -14,14 +14,14 @@ export default function EmsMenu({ title, targetId }: Props) {
       title={title}
       icon={<FiActivity />}
       subtitle={`Patient · ID ${targetId}`}
-      width="w-[460px]"
+      width="w-[480px]"
       footer={
         <Button variant="ghost" onClick={() => fetchNui('ems:cancel')}>
           Close
         </Button>
       }
     >
-      <motion.div variants={staggerContainer(0.07, 0.05)} initial="hidden" animate="show" className="grid grid-cols-1 gap-2.5">
+      <motion.div variants={staggerContainer(0.07, 0.05)} initial="hidden" animate="show" className="grid grid-cols-1 gap-3">
         <Action
           icon={FiPlusCircle}
           label="Give Crutch"
@@ -43,20 +43,19 @@ function Action({ icon: Icon, label, hint, onClick }: { icon: IconType; label: s
   return (
     <motion.button
       variants={fadeUp}
-      whileHover={{ y: -2 }}
-      whileTap={{ scale: 0.985 }}
+      whileTap={{ scale: 0.98 }}
       transition={spring}
       onClick={onClick}
-      className="group nex-card-interactive text-left px-4 py-3.5 flex items-center gap-3.5"
+      className="group ox-card ox-card-hover cursor-pointer text-left px-4 py-3.5 flex items-center gap-3.5"
     >
-      <span className="w-10 h-10 rounded-nex flex items-center justify-center shrink-0 border border-nex-border bg-white/[0.04] text-nex-muted group-hover:text-nex-bright group-hover:border-nex-border-light transition-colors text-lg">
+      <span className="w-11 h-11 rounded-ox flex items-center justify-center shrink-0 bg-[#141517] border border-[#2c2e33] text-zinc-300 group-hover:text-white transition-colors text-lg">
         <Icon />
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block text-[14px] font-semibold text-nex-text group-hover:text-nex-bright transition-colors">{label}</span>
-        <span className="block text-[11.5px] text-nex-muted mt-0.5 leading-relaxed">{hint}</span>
+        <span className="block text-[15px] font-semibold text-white">{label}</span>
+        <span className="block text-[13px] text-zinc-400 mt-0.5 leading-relaxed">{hint}</span>
       </span>
-      <FiChevronRight className="w-4 h-4 text-nex-dim opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shrink-0" />
+      <FiChevronRight className="w-4 h-4 text-zinc-500 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shrink-0" />
     </motion.button>
   );
 }

@@ -4,7 +4,7 @@
 
 export const resourceName = (): string => {
   // GetParentResourceName is injected by CEF in-game; the cast covers dev too.
-  return (window as any).GetParentResourceName?.() ?? 'nex_crutchsystem';
+  return (window as any).GetParentResourceName?.() ?? 'nexdev_crutchsystem';
 };
 
 export async function fetchNui<T = unknown>(action: string, data: Record<string, unknown> = {}): Promise<T> {

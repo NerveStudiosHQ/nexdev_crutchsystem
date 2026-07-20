@@ -31,7 +31,7 @@ local function externalClaimValid(claimsExternal)
     return claimsExternal == true and Util.externalCrutchDetectable()
 end
 
-lib.callback.register('nex_crutchsystem:canAfford', function(source, price, claimsExternal)
+lib.callback.register('nexdev_crutchsystem:canAfford', function(source, price, claimsExternal)
     if rateLimit(source, 'canAfford', 250) then return false end
     if type(price) ~= 'number' or price <= 0 then return true end
     if price ~= Config.RemovalPrice then return false end
@@ -40,7 +40,7 @@ lib.callback.register('nex_crutchsystem:canAfford', function(source, price, clai
     return Bridge.GetMoney(source, Config.MoneyAccount) >= price
 end)
 
-lib.callback.register('nex_crutchsystem:chargeMoney', function(source, price, claimsExternal)
+lib.callback.register('nexdev_crutchsystem:chargeMoney', function(source, price, claimsExternal)
     if rateLimit(source, 'chargeMoney', 1000) then return false end
     if type(price) ~= 'number' or price <= 0 then return true end
     if price ~= Config.RemovalPrice then return false end

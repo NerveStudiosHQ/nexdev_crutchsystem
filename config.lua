@@ -102,8 +102,8 @@ Config.Animation = {
 --   isActiveExport = 'Name' -> client export returning true while the LOCAL
 --     player wears that resource's crutch (wasabi_crutch: IsCrutchActive).
 --     When set, the hospital NPC offers removal to players who only have that
---     external crutch — not just the nex_crutchsystem one.
--- The internal nex_crutchsystem crutch is ALWAYS removed regardless of this list.
+--     external crutch — not just the nexdev_crutchsystem one.
+-- The internal nexdev_crutchsystem crutch is ALWAYS removed regardless of this list.
 Config.CrutchResources = {
     { resource = 'wasabi_crutch',  export = 'RemoveCrutch', isActiveExport = 'IsCrutchActive' },
     { resource = 'ak47_crutch',    event  = 'ak47_crutch:remove' },

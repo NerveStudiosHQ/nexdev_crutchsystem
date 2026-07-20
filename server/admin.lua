@@ -86,7 +86,7 @@ if addCmd then
 end
 
 -- Admin panel data feed.
-lib.callback.register('nex_crutchsystem:admin:list', function(source)
+lib.callback.register('nexdev_crutchsystem:admin:list', function(source)
     if not isAdmin(source) then return { allowed = false, players = {} } end
     return {
         allowed = true,
@@ -94,7 +94,7 @@ lib.callback.register('nex_crutchsystem:admin:list', function(source)
     }
 end)
 
-RegisterNetEvent('nex_crutchsystem:admin:remove', function(targetId)
+RegisterNetEvent('nexdev_crutchsystem:admin:remove', function(targetId)
     local src = source
     if not isAdmin(src) then
         notify(src, 'Not authorized.', 'error')

@@ -1,5 +1,5 @@
 -- ============================================================================
--- nex_crutchsystem — Inventory item snippet
+-- nexdev_crutchsystem — Inventory item snippet
 -- ============================================================================
 -- This file is NOT loaded by the resource (it's not in fxmanifest's script
 -- lists). It is a reference snippet to copy/paste into YOUR inventory script.
@@ -11,7 +11,7 @@
 --
 -- Wiring:
 --   The server.export below points at the existing useCrutch export in
---   nex_crutchsystem/server/crutches.lua, which already handles the
+--   nexdev_crutchsystem/server/crutches.lua, which already handles the
 --   per-player use counter, breaking, and the equip/unequip toggle.
 -- ============================================================================
 
@@ -33,7 +33,7 @@ return {
             image = 'crutch.png',
         },
         server = {
-            export = 'nex_crutchsystem.useCrutch',
+            export = 'nexdev_crutchsystem.useCrutch',
         },
     },
 
@@ -58,7 +58,7 @@ return {
 -- Then register the use callback (anywhere in a server script):
 --
 --   QBCore.Functions.CreateUseableItem('crutch', function(source, item)
---       exports['nex_crutchsystem']:useCrutch(source, item, item.slot, nil)
+--       exports['nexdev_crutchsystem']:useCrutch(source, item, item.slot, nil)
 --   end)
 
 
@@ -70,5 +70,5 @@ return {
 --   ESX.RegisterUsableItem('crutch', function(source)
 --       local xPlayer = ESX.GetPlayerFromId(source)
 --       local item = xPlayer.getInventoryItem('crutch')
---       exports['nex_crutchsystem']:useCrutch(source, item, item and item.slot, nil)
+--       exports['nexdev_crutchsystem']:useCrutch(source, item, item and item.slot, nil)
 --   end)

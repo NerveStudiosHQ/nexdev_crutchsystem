@@ -17,21 +17,6 @@ local function send(action, data)
     SendNUIMessage({ action = action, data = data })
 end
 
--- Frontend sound presets. Disable per-kind by passing nil.
-local SOUND = {
-    open    = { 'SELECT',          'HUD_FRONTEND_DEFAULT_SOUNDSET'  },
-    close   = { 'BACK',            'HUD_FRONTEND_DEFAULT_SOUNDSET'  },
-    confirm = { 'CONFIRM_BEEP',    'HUD_MINI_GAME_SOUNDSET'         },
-    success = { 'WAYPOINT_SET',    'HUD_FRONTEND_DEFAULT_SOUNDSET'  },
-    error   = { 'ERROR',           'HUD_FRONTEND_DEFAULT_SOUNDSET'  },
-}
-
-local function playSound(kind)
-    local s = SOUND[kind]
-    if not s then return end
-    PlaySoundFrontend(-1, s[1], s[2], true)
-end
-
 -- ----------------------------------------------------------------------------
 -- Patient HUD (always pushed by crutches.lua state ticker)
 -- ----------------------------------------------------------------------------
@@ -57,7 +42,6 @@ function NuiBus.openMedicDialog(npc, info)
         title = 'Hospital Medic',
         info  = info,
     })
-    playSound('open')
 end
 
 -- Preflight (canAfford + start NPC anim). Does NOT close the UI; React keeps
@@ -65,7 +49,6 @@ end
 RegisterNUICallback('medic:start', function(_, cb)
     if not (MedicFlow and MedicFlow.start) then return cb({ ok = false, error = 'flow missing' }) end
     local result = MedicFlow.start(activeMedicNpc) or { ok = false, error = 'unknown' }
-    playSound(result.ok and 'confirm' or 'error')
     cb(result)
 end)
 
@@ -78,9 +61,6 @@ RegisterNUICallback('medic:complete', function(_, cb)
         uiVisible = false
         activeMedicNpc = nil
         send('hide', {})
-        playSound('success')
-    else
-        playSound('error')
     end
     cb(result)
 end)
@@ -91,7 +71,6 @@ RegisterNUICallback('medic:cancel', function(_, cb)
     uiVisible = false
     activeMedicNpc = nil
     send('hide', {})
-    playSound('close')
     cb({ ok = true })
 end)
 
@@ -109,7 +88,6 @@ function NuiBus.openEmsMenu(targetServerId)
         title    = 'EMS Crutch',
         targetId = targetServerId,
     })
-    playSound('open')
 end
 
 RegisterNUICallback('ems:give', function(_, cb)
@@ -117,10 +95,9 @@ RegisterNUICallback('ems:give', function(_, cb)
     uiVisible = false
     send('hide', {})
     if emsTargetId then
-        TriggerServerEvent('nex_crutchsystem:server:requestGive', emsTargetId)
+        TriggerServerEvent('nexdev_crutchsystem:server:requestGive', emsTargetId)
     end
     emsTargetId = nil
-    playSound('confirm')
     cb({ ok = true })
 end)
 
@@ -129,11 +106,10 @@ RegisterNUICallback('ems:remove', function(_, cb)
     uiVisible = false
     send('hide', {})
     if emsTargetId then
-        TriggerServerEvent('nex_crutchsystem:server:requestRemove', emsTargetId)
+        TriggerServerEvent('nexdev_crutchsystem:server:requestRemove', emsTargetId)
         FireLegacyCrutchRemoval(emsTargetId)
     end
     emsTargetId = nil
-    playSound('confirm')
     cb({ ok = true })
 end)
 
@@ -142,7 +118,6 @@ RegisterNUICallback('ems:cancel', function(_, cb)
     uiVisible = false
     emsTargetId = nil
     send('hide', {})
-    playSound('close')
     cb({ ok = true })
 end)
 
@@ -154,7 +129,7 @@ local function openAdminPanel()
         lib.notify({ description = 'Admin panel UI is disabled in config.', type = 'error' })
         return
     end
-    lib.callback('nex_crutchsystem:admin:list', false, function(result)
+    lib.callback('nexdev_crutchsystem:admin:list', false, function(result)
         if not result or not result.allowed then
             lib.notify({ description = 'Not authorized.', type = 'error' })
             return
@@ -166,12 +141,11 @@ local function openAdminPanel()
             title   = 'Crutch System — Admin',
             players = result.players or {},
         })
-        playSound('open')
     end)
 end
 
 RegisterNUICallback('admin:refresh', function(_, cb)
-    lib.callback('nex_crutchsystem:admin:list', false, function(result)
+    lib.callback('nexdev_crutchsystem:admin:list', false, function(result)
         cb({ ok = true, data = result })
     end)
 end)
@@ -179,8 +153,7 @@ end)
 RegisterNUICallback('admin:remove', function(data, cb)
     local id = tonumber(data and data.id)
     if id and id > 0 then
-        TriggerServerEvent('nex_crutchsystem:admin:remove', id)
-        playSound('confirm')
+        TriggerServerEvent('nexdev_crutchsystem:admin:remove', id)
     end
     cb({ ok = true })
 end)
@@ -189,7 +162,6 @@ RegisterNUICallback('admin:close', function(_, cb)
     setFocus(false, false)
     uiVisible = false
     send('hide', {})
-    playSound('close')
     cb({ ok = true })
 end)
 
@@ -205,7 +177,6 @@ RegisterNUICallback('close', function(_, cb)
     setFocus(false, false)
     uiVisible = false
     send('hide', {})
-    playSound('close')
     cb({ ok = true })
 end)
 

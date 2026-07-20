@@ -51,9 +51,9 @@ export default function PatientHUD({ secondsLeft, secondsTotal, position = 'bott
   const fraction = Math.max(0, Math.min(1, smoothed / total));
   const warning = smoothed > 0 && smoothed <= WARN_THRESHOLD;
 
-  // The fill + accent dot theme with --nex-accent-rgb normally, then flip to the
+  // The fill + status dot theme with --ox-accent-rgb normally, then flip to the
   // shared danger hue when time is almost up.
-  const fillColor = warning ? '#f87171' : 'rgb(var(--nex-accent-rgb))';
+  const fillColor = warning ? '#f87171' : 'rgb(var(--ox-accent-rgb))';
 
   return (
     <motion.div
@@ -63,42 +63,32 @@ export default function PatientHUD({ secondsLeft, secondsTotal, position = 'bott
       exit={{ opacity: 0, scale: 0.94, y: 6, transition: { duration: 0.18, ease: 'easeIn' } }}
       transition={spring}
     >
-      <div
-        className="nex-glass nex-edge-light relative min-w-[252px] rounded-nex-lg overflow-hidden"
-        style={warning ? { boxShadow: '0 30px 80px -24px rgba(0,0,0,0.9), 0 0 26px -6px rgba(248,113,113,0.5)' } : undefined}
-      >
+      <div className="ox-panel min-w-[260px] overflow-hidden">
         {/* Header */}
-        <div className="px-4 pt-3 pb-2.5 border-b border-nex-border flex items-center gap-2.5">
-          <span
-            className="inline-block w-2 h-2 rounded-full animate-glow-pulse shrink-0"
-            style={{ background: fillColor, boxShadow: `0 0 8px ${warning ? 'rgba(248,113,113,0.9)' : 'rgb(var(--nex-accent-rgb) / 0.9)'}` }}
-          />
-          <span className="text-[12px] font-semibold text-nex-bright flex-1">Crutch Prescribed</span>
-          <FiActivity className="w-3.5 h-3.5 text-nex-dim" />
+        <div className="px-4 py-2.5 flex items-center gap-2.5 border-b border-[#2c2e33] bg-[#141517] rounded-t-[12px]">
+          <span className="inline-block w-2 h-2 rounded-full shrink-0" style={{ background: fillColor }} />
+          <span className="text-[13px] font-semibold text-white flex-1">Crutch Prescribed</span>
+          <FiActivity className="w-3.5 h-3.5 text-zinc-500" />
         </div>
 
         {/* Countdown */}
-        <div className="px-4 py-3 flex items-baseline justify-between gap-4">
-          <span className="text-[11.5px] text-nex-muted">
+        <div className="px-4 py-3 flex items-baseline justify-between gap-6">
+          <span className="text-[13px] text-zinc-400">
             {warning ? 'Almost done' : 'Auto-unequip in'}
           </span>
           <span
             className="text-[26px] leading-none font-bold tabular-nums"
-            style={{ color: warning ? '#f87171' : 'rgb(var(--nex-accent-rgb))' }}
+            style={{ color: fillColor }}
           >
             {format(Math.ceil(smoothed))}
           </span>
         </div>
 
         {/* Progress rail */}
-        <div className="h-1.5 bg-white/[0.08]">
+        <div className="h-1.5 bg-[#141517]">
           <div
             className="h-full transition-[width] duration-200 ease-linear"
-            style={{
-              width: `${fraction * 100}%`,
-              background: warning ? '#f87171' : 'linear-gradient(90deg, rgb(var(--nex-accent-rgb) / 0.8), rgb(var(--nex-accent-rgb)))',
-              boxShadow: `0 0 10px ${warning ? 'rgba(248,113,113,0.7)' : 'rgb(var(--nex-accent-rgb) / 0.6)'}`,
-            }}
+            style={{ width: `${fraction * 100}%`, background: fillColor }}
           />
         </div>
       </div>

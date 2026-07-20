@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { fetchNui, onNuiMessage, type ForcedPlayer, type HudPosition, type NuiMessage } from './nui';
 import { applyAccent } from './utils/theme';
 import { panelVariants } from './utils/motion';
-import { Aurora } from './components/Aurora';
 import MedicDialog from './views/MedicDialog';
 import EmsMenu from './views/EmsMenu';
 import PatientHUD from './views/PatientHUD';
@@ -89,18 +88,17 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Centered dialog views — Aurora backdrop + spring-scaled panel */}
+      {/* Centered dialog views — flat dimmed backdrop + spring-scaled panel */}
       <AnimatePresence>
         {view && (
           <motion.div
             key="overlay"
-            className="absolute inset-0 flex items-center justify-center"
+            className="absolute inset-0 flex items-center justify-center bg-black/75"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
           >
-            <Aurora />
             <motion.div
               key={view}
               className="relative pointer-events-auto"

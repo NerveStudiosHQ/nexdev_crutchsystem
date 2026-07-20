@@ -87,7 +87,7 @@ function MedicFlow.start(npc)
 
     local price = (Config.ChargeMoney and Config.RemovalPrice) or 0
     if price > 0 then
-        local canAfford = lib.callback.await('nex_crutchsystem:canAfford', false, price, HasExternalCrutch())
+        local canAfford = lib.callback.await('nexdev_crutchsystem:canAfford', false, price, HasExternalCrutch())
         if not canAfford then
             return { ok = false, error = string.format(Config.Notifications.notEnoughMoney, price) }
         end
@@ -102,7 +102,7 @@ function MedicFlow.complete(npc)
     local hasExternal = HasExternalCrutch()
 
     if price > 0 then
-        local charged = lib.callback.await('nex_crutchsystem:chargeMoney', false, price, hasExternal)
+        local charged = lib.callback.await('nexdev_crutchsystem:chargeMoney', false, price, hasExternal)
         if not charged then
             StopNpcAnimation(npc)
             return { ok = false, error = string.format(Config.Notifications.notEnoughMoney, price) }
@@ -112,7 +112,7 @@ function MedicFlow.complete(npc)
     StopNpcAnimation(npc)
 
     local playerId = GetPlayerServerId(PlayerId())
-    TriggerServerEvent('nex_crutchsystem:server:selfRemoveInternal', hasExternal)
+    TriggerServerEvent('nexdev_crutchsystem:server:selfRemoveInternal', hasExternal)
     FireLegacyCrutchRemoval(playerId)
 
     Bridge.Notify(
@@ -174,7 +174,7 @@ end
 local function attachTarget(index, npc)
     exports.ox_target:addLocalEntity(npc, {
         {
-            name     = 'nex_crutchsystem_npc_' .. index,
+            name     = 'nexdev_crutchsystem_npc_' .. index,
             icon     = 'fas fa-crutch',
             label    = Config.ChargeMoney and ('Remove Crutch ($' .. Config.RemovalPrice .. ')') or 'Remove Crutch',
             distance = 2.5,
@@ -263,7 +263,7 @@ end
 
 CreateThread(function()
     if Config.Interaction ~= 'textui' and GetResourceState('ox_target') ~= 'started' then
-        print('^3[nex_crutchsystem]^7 ox_target not started — hospital NPC interaction disabled. (Set Config.Interaction = \'textui\' to skip ox_target.)')
+        print('^3[nexdev_crutchsystem]^7 ox_target not started — hospital NPC interaction disabled. (Set Config.Interaction = \'textui\' to skip ox_target.)')
         return
     end
     for i, location in ipairs(Config.MedicLocations) do

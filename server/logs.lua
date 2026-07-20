@@ -50,7 +50,7 @@ function Logs.send(event, title, description, fields)
             description = description,
             color       = colors[event] or colors.default or 5793266,
             fields      = fields,
-            footer      = { text = ('nex_crutchsystem v%s • %s'):format(
+            footer      = { text = ('nexdev_crutchsystem v%s • %s'):format(
                 GetResourceMetadata(GetCurrentResourceName(), 'version', 0) or '?', event) },
             timestamp   = os.date('!%Y-%m-%dT%H:%M:%SZ'),
         }},
@@ -61,7 +61,7 @@ function Logs.send(event, title, description, fields)
 
     PerformHttpRequest(url, function(status)
         if status ~= 200 and status ~= 204 then
-            print(('^3[nex_crutchsystem]^7 Discord log `%s` failed (HTTP %s) — check the webhook URL in sv_config.lua'):format(event, tostring(status)))
+            print(('^3[nexdev_crutchsystem]^7 Discord log `%s` failed (HTTP %s) — check the webhook URL in sv_config.lua'):format(event, tostring(status)))
         end
     end, 'POST', json.encode(payload), { ['Content-Type'] = 'application/json' })
 end

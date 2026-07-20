@@ -1,5 +1,5 @@
 -- ============================================================================
--- nex_crutchsystem — Server crutch logic
+-- nexdev_crutchsystem — Server crutch logic
 -- Source of truth for who is currently crutched. Two paths feed it:
 --   * useCrutch() — player used the inventory item
 --   * forceApply() — EMS/admin auto-force
@@ -61,7 +61,7 @@ local function useCrutch(source, item, slot, data)
 
     -- The client toggles on/off based on its own local state; treat any
     -- "use" event as a toggle and let the client tell us the resulting state.
-    TriggerClientEvent('nex_crutchsystem:client:crutch', source)
+    TriggerClientEvent('nexdev_crutchsystem:client:crutch', source)
 
     if current >= Config.TimeUsedBeforeDelete then
         Wait(50)
@@ -83,7 +83,7 @@ end
 exports('useCrutch', useCrutch)
 
 -- Client → server sync. Tells us the canonical equipped state on the client.
-RegisterNetEvent('nex_crutchsystem:server:reportState', function(isEquipped)
+RegisterNetEvent('nexdev_crutchsystem:server:reportState', function(isEquipped)
     local src = source
     if not src or src <= 0 then return end
     equipped[src] = (isEquipped == true) or nil
@@ -116,7 +116,7 @@ local function forceApply(target, duration, label)
     }
     equipped[target] = true
 
-    TriggerClientEvent('nex_crutchsystem:client:forceCrutch', target, duration)
+    TriggerClientEvent('nexdev_crutchsystem:client:forceCrutch', target, duration)
     return true
 end
 
@@ -124,7 +124,7 @@ local function clearForce(target)
     target = tonumber(target)
     if not target or target <= 0 then return false end
     forcedPlayers[target] = nil
-    TriggerClientEvent('nex_crutchsystem:client:clearForce', target)
+    TriggerClientEvent('nexdev_crutchsystem:client:clearForce', target)
     return true
 end
 
@@ -135,7 +135,7 @@ local function removeCrutch(target)
     forcedPlayers[target] = nil
     equipped[target]      = nil
     uses[target]          = 0
-    TriggerClientEvent('nex_crutchsystem:client:forceRemove', target)
+    TriggerClientEvent('nexdev_crutchsystem:client:forceRemove', target)
     return true
 end
 
@@ -273,10 +273,10 @@ local function emsRemove(src, targetId)
     end
 end
 
-RegisterNetEvent('nex_crutchsystem:server:requestGive', function(targetId)
+RegisterNetEvent('nexdev_crutchsystem:server:requestGive', function(targetId)
     emsGive(source, targetId)
 end)
-RegisterNetEvent('nex_crutchsystem:server:requestRemove', function(targetId)
+RegisterNetEvent('nexdev_crutchsystem:server:requestRemove', function(targetId)
     emsRemove(source, targetId)
 end)
 
@@ -301,7 +301,7 @@ end
 exports('PlayerHasCrutch', function(src) return hasCrutchOn(tonumber(src) or 0) end)
 exports('PlayerNearMedic', function(src) return nearAnyMedicLocation(tonumber(src) or 0) end)
 
-RegisterNetEvent('nex_crutchsystem:server:selfRemoveInternal', function(claimsExternal)
+RegisterNetEvent('nexdev_crutchsystem:server:selfRemoveInternal', function(claimsExternal)
     local src = source
     if rateLimited(src, 'selfRemove', 1000) then return end
     local hasInternal = hasCrutchOn(src)
@@ -321,7 +321,7 @@ RegisterNetEvent('nex_crutchsystem:server:selfRemoveInternal', function(claimsEx
     Logs.send('npc_removal', 'Crutch Removed at Hospital NPC', nil, {
         Logs.field('Patient', Logs.playerBlock(src), true),
         Logs.field('Paid', Config.ChargeMoney and ('$' .. tostring(Config.RemovalPrice)) or 'Free', true),
-        Logs.field('Crutch', hasInternal and 'nex_crutchsystem' or 'Third-party only', true),
+        Logs.field('Crutch', hasInternal and 'nexdev_crutchsystem' or 'Third-party only', true),
     })
 end)
 
