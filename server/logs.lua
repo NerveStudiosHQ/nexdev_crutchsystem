@@ -59,7 +59,7 @@ function Logs.send(event, title, description, fields)
 
     local colors  = cfg.Colors or {}
     local payload = {
-        username = cfg.Name or 'NEX Crutch System',
+        username = cfg.Name or 'NEX.dev Crutch System',
         embeds   = {{
             title       = title,
             description = description,

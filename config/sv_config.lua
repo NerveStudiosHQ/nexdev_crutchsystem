@@ -29,7 +29,7 @@ ServerConfig = {}
 -- Only the embed appearance is configured below.
 ServerConfig.Logs = {
     -- Webhook bot appearance.
-    Name   = 'NEX Crutch System',
+    Name   = 'NEX.dev Crutch System',
     Avatar = '', -- optional image URL shown as the webhook avatar
 
     -- Embed accent color per event (decimal color value).
